@@ -2,7 +2,7 @@
 
 ## Engineering and hardening pass (1.1.0) — 8 December 2026
 
-Branch `fix/engineering-hardening`, uncommitted working tree. Windows 11 Pro, Node 26.13.1, npm 11.20.0, Microsoft Edge 158.0.4370.61 (headless, driven by `scripts/lib/cdp.mjs`), axe-core 4.14.1, Lighthouse 12.8.2 (via `npx`). The GitHub Actions workflow (`.github/workflows/qa.yml`, Ubuntu 24.04, Node 22, Chrome) is written but **has not run**: nothing was pushed.
+Branch `fix/engineering-hardening`, uncommitted working tree. Windows 11 Pro, Node 26.13.1, npm 11.20.0, Microsoft Edge 158.0.4370.61 (headless, driven by `scripts/lib/cdp.mjs`), axe-core 4.14.1, Lighthouse 12.8.2 (via `npx`). The GitHub Actions workflow (`.github/workflows/qa.yml`, Ubuntu 24.04, Node 22, Chrome) first ran when the branch was pushed (pull request #1) and **failed before any job started**: line 35 (`name: Install (dev tools only: axe-core)`) was invalid YAML, so GitHub rejected the file. Fixed, with a regression test in `tests/repo.test.mjs` (now 8 tests, 159 in total); the workflow's next run is still to be observed.
 
 Every browser test blocks all `https://` requests and fails if a page attempts one; the booking endpoint is a mock answered inside the browser. **No appointment request, Instagram message or other communication was sent.**
 
@@ -62,7 +62,8 @@ Screenshots in `docs/screenshots/hardening/` (home, booking, diagnostic, brands,
 - The real clipboard permission prompts of mobile browsers; the Instagram conversation itself.
 - A real booking endpoint (none is configured; the mock covers the protocol).
 - The deployed host: HTTPS, its compression and caching, 301s from `_redirects` / `vercel.json`, headers as served.
-- The CI workflow on GitHub (not pushed).
+- A complete CI run on GitHub (the first run stopped on the invalid workflow file, see above).
+- Deployment on Vercel: the repository is connected to a Vercel project whose preview build of this branch ran `npm run build` successfully, then failed because the project expects an output folder named `public` (the site builds into `dist/`). Nothing was published.
 
 ---
 

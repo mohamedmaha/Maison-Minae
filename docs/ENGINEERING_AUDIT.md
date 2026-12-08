@@ -68,6 +68,8 @@ Private by default: `noindex, nofollow` meta on every page, `X-Robots-Tag` heade
 | Netlify | `_redirects` (301) | `_headers` | `404.html` (English 404 under `/en/` needs a `_redirects` rule `/en/* /en/404.html 404` if wanted) |
 | Cloudflare Pages | `_redirects` (301) | `_headers` | nearest `404.html` (French at root, English under `/en/`) |
 | Vercel | `vercel.json` (`permanent`) | `vercel.json` | `404.html` at the root (French) |
+
+Vercel reads `vercel.json` from the folder it deploys. The generated `dist/vercel.json` therefore applies when `dist/` itself is deployed; with Vercel's Git integration (which builds the repository), the project's Output Directory must be set to `dist` and the headers and redirects must come from a `vercel.json` at the repository root. The repository's existing Vercel project expects `public`, so its preview builds fail; nothing is published until the owner configures it.
 | Generic (nginx, Apache, S3) | HTML redirect pages generated at every old address | must be copied from `_headers` into the server config | configure `404.html` |
 
 ## 4. Residual risks

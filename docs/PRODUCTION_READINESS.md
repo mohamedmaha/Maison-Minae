@@ -34,6 +34,7 @@ The code, the tests and the deployment configuration are in a state that can be 
 - [ ] Screen reader pass: NVDA + Firefox/Chrome on Windows, VoiceOver on iOS (booking journey, menus, lightbox).
 - [ ] Deployed headers on the chosen host (`curl -I https://…`): CSP present, no console CSP error, fonts `font/woff2`.
 - [ ] Old addresses redirect with 301 on the chosen host.
+- [ ] If the host is Vercel: the repository's Vercel project currently expects an output folder named `public` and its preview builds fail. Either deploy `dist/` itself (its `vercel.json` then applies), or set the Output Directory to `dist` and add the headers and redirects as a `vercel.json` at the repository root. Keep previews protected until the owner approves publication.
 - [ ] If `BOOKING_ENDPOINT` is used: provider accepts JSON, answers CORS with `Idempotency-Key` allowed, de-duplicates, stores data according to the privacy policy; one real end-to-end request sent by the owner (tests never contact it).
 - [ ] Lighthouse on the deployed URL (field conditions differ from the lab).
 

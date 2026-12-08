@@ -32,7 +32,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install (dev tools only: axe-core)
+      - name: Install dev tools (axe-core)
         run: npm ci
 
       - name: Lint
@@ -49,7 +49,7 @@ jobs:
         env:
           BROWSER: /usr/bin/google-chrome
           # Ubuntu 24.04 restricts the unprivileged user namespaces Chrome's sandbox needs.
-          BROWSER_ARGS: --no-sandbox
+          BROWSER_ARGS: '--no-sandbox'
 
       - name: Upload failure screenshots
         if: failure()

@@ -68,6 +68,23 @@ test('CI workflow: read-only token, no secrets, no deployment', async () => {
   assert.match(yml, /node-version: 22/);
 });
 
+test('CI workflow: no unquoted value contains ": " (invalid YAML; GitHub rejects the whole file)', async () => {
+  // Regression: "name: Install (dev tools only: axe-core)" made the workflow invalid, so no job ran.
+  const yml = await read('.github/workflows/qa.yml');
+  const bad = yml
+    .split(/\r?\n/)
+    .map((line, i) => ({ line, n: i + 1 }))
+    .filter(({ line }) => !/^\s*#/.test(line))
+    .filter(({ line }) => {
+      const m = /^\s*(?:-\s+)?[\w.-]+:\s+(.+)$/.exec(line);
+      if (!m) return false;
+      const value = m[1].replace(/\s+#.*$/, '');
+      if (/^['"|>[{]/.test(value)) return false; // quoted, block or flow scalar
+      return /:\s/.test(value);
+    });
+  assert.deepEqual(bad.map(({ n, line }) => `${n}: ${line.trim()}`), []);
+});
+
 test('esc() neutralises HTML special characters', () => {
   assert.equal(esc(`<img src=x onerror="alert('1')">&`), '&lt;img src=x onerror=&quot;alert(\'1\')&quot;&gt;&amp;');
   assert.equal(esc(undefined), '');
