@@ -1,3 +1,4 @@
+// Copy for the English site. Business facts come from src/content/site.js.
 export default {
   code: 'en',
   label: 'EN',
@@ -5,263 +6,269 @@ export default {
   ogLocale: 'en_GB',
 
   meta: {
-    siteName: 'MIEL Paris',
-    home: {
-      title: 'MIEL Paris – The Art of Nail Care · Russian manicure Paris 8e',
-      description: 'Russian manicure, pedicure and gel extensions studio at 79 boulevard de Courcelles, Paris 8e. Book online with Planity.'
-    },
-    services: {
-      title: 'Treatments & prices – MIEL Paris',
-      description: 'The full MIEL Paris menu: Russian manicure, gel polish, gel overlays, extensions, pedicure, nail art and removals, with durations and prices.'
-    },
-    studio: {
-      title: 'The studio – MIEL Paris',
-      description: 'A nail care studio at 79 boulevard de Courcelles, Paris 8e. Address, directions and contact.'
-    },
-    shop: {
-      title: 'The MIEL selection – MIEL Paris',
-      description: 'Shades and finishes to discover at the MIEL Paris studio, with advice from the team.'
-    },
-    booking: {
-      title: 'Book – MIEL Paris',
-      description: 'Choose your treatment and time slot at MIEL Paris. Durations and prices for every treatment, booking via Planity.'
-    },
-    privacy: {
-      title: 'Privacy policy – MIEL Paris',
-      description: 'How MIEL Paris handles your personal data.'
-    },
-    notFound: {
-      title: 'Page not found – MIEL Paris',
-      description: 'This page does not exist or has moved.'
-    }
+    siteName: 'Maison Minaé',
+    home: { title: 'Maison Minaé – Beauty house in Hay Riad, Rabat', description: 'Hair and haircare, Head Spa, nails, facials and beauty diagnosis in Hay Riad, Rabat. Open 7 days a week, 9:30 am to 7:30 pm.' },
+    maison: { title: 'The Maison – Maison Minaé, Rabat', description: 'Maison Minaé, a beauty and wellbeing house in Hay Riad, Rabat: its approach, its care universes and its address.' },
+    prestations: { title: 'Our services – Maison Minaé, Rabat', description: 'Hair and haircare, Head Spa, nails, facials and beauty diagnosis at Maison Minaé, Hay Riad.' },
+    coiffure: { title: 'Hair & haircare in Hay Riad – Maison Minaé', description: 'ORIBE and Tokio Inkarami hair treatments, with a scalp diagnosis offered with every hair treatment. Hay Riad, Rabat.' },
+    'head-spa': { title: 'Head Spa in Rabat – Maison Minaé', description: 'The Maison Minaé Head Spa in Hay Riad: a ritual devoted to the scalp and a real moment to let go.' },
+    onglerie: { title: 'Nails in Hay Riad – Manicure & pedicure – Maison Minaé', description: 'Manicure and pedicure at Maison Minaé, Hay Riad, Rabat. Book by phone or private message.' },
+    'soins-visage': { title: 'Facials in Rabat – Maison Minaé', description: 'Esthemax facial with Hydrojelly® mask and Skin Analyzer skin analysis at Maison Minaé, Hay Riad.' },
+    diagnostic: { title: 'Beauty diagnosis – skin and scalp analysis – Maison Minaé', description: 'Skin analysis with the Skin Analyzer and scalp analysis at Maison Minaé, Hay Riad, Rabat.' },
+    marques: { title: 'Our brands – ORIBE, Tokio Inkarami, Esthemax – Maison Minaé', description: 'The brands used at Maison Minaé: ORIBE and Tokio Inkarami haircare, Esthemax facial care.' },
+    galerie: { title: 'Gallery – Maison Minaé', description: 'Hair, nails, Head Spa, treatments and the world of the Maison.' },
+    tarifs: { title: 'Prices – Maison Minaé, Rabat', description: 'The Maison Minaé service menu by universe. Prices shared on request.' },
+    reservation: { title: 'Booking – Maison Minaé, Rabat', description: 'Book at Maison Minaé by phone on +212 5 37 56 50 88 or by private message on Instagram, or prepare your request online.' },
+    contact: { title: 'Contact & directions – Maison Minaé, Hay Riad', description: 'Maison Minaé, Shop no. 11, Building B, corner of Al Hodal and Ananas streets, Hay Riad, Rabat. Open 7 days, 9:30–19:30.' },
+    privacy: { title: 'Privacy policy – Maison Minaé', description: 'How Maison Minaé handles your personal data.' },
+    notFound: { title: 'Page not found – Maison Minaé', description: 'This page does not exist or has moved.' }
   },
 
   ui: {
     skip: 'Skip to content',
-    announcement: 'The art of nail care · Russian manicure · Paris 8e',
+    announcement: ['Maison Minaé — Hay Riad, Rabat', 'Open 7 days a week, 9:30 am – 7:30 pm'],
     home: 'Home',
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
     mainNav: 'Main navigation',
     language: 'Language',
-    languageCurrent: 'Current language: English',
-    book: 'Book an appointment',
-    bookShort: 'Book',
-    shopShort: 'Shop',
+    book: 'Book',
+    bookLong: 'Book an appointment',
     nav: {
-      services: 'Treatments',
-      servicesLong: 'Treatments & prices',
-      studio: 'The studio',
-      shop: 'The MIEL selection',
-      find: 'Find us',
-      reviews: 'Google reviews'
+      maison: 'The Maison',
+      prestations: 'Our services',
+      allServices: 'All services',
+      marques: 'Our brands',
+      galerie: 'Gallery',
+      tarifs: 'Prices',
+      contact: 'Contact'
     },
     newTab: '(opens in a new tab)',
+    call: 'Call the Maison',
+    message: 'Message on Instagram',
+    directions: 'Directions',
+    hoursLabel: 'Opening hours',
+    hours: 'Open 7 days a week, 9:30 am – 7:30 pm',
+    addressLabel: 'Address',
+    phoneLabel: 'Phone',
     footer: {
-      tagline: 'The art of nail care, down to the smallest detail.',
-      house: 'The house',
+      intro: 'A beauty and wellbeing house in Hay Riad, Rabat.',
+      house: 'The Maison',
+      services: 'Services',
       visit: 'Visit us',
       follow: 'Stay in touch',
-      directions: 'Directions',
-      instagram: 'Instagram',
-      whatsapp: 'WhatsApp',
-      reviews: 'Reviews on Google',
-      legal: 'Russian manicure · Pedicure · Nail care',
-      privacy: 'Privacy'
+      privacy: 'Privacy',
+      illustrative: 'Illustrative photography.'
     },
     welcome: {
-      title: 'Welcome to MIEL.',
-      text: 'A question before your first visit? Our team will help you choose the right treatment.',
-      cta: 'Chat with the studio',
+      title: 'Welcome to Maison Minaé.',
+      text: 'A question before your first visit? We will help you choose the treatment that suits you.',
+      call: 'Call the Maison',
+      message: 'Message on Instagram',
       close: 'Close'
     },
-    sticky: 'Book a treatment',
-    duration: 'Duration',
-    price: 'Price',
-    bookItem: 'Book',
-    bookItemLabel: (name) => `Book: ${name}`
-  },
-
-  trust: [
-    { icon: 'sparkles', title: 'Precision in every gesture', text: 'The Russian technique, our signature.' },
-    { icon: 'heart', title: 'Made to measure', text: 'Shape, length and finish of your choice.' },
-    { icon: 'pin', title: 'A Parisian address', text: '79 boulevard de Courcelles, Paris 8e.' },
-    { icon: 'star', title: '5.0 / 5 on Google', text: '23 reviews · Read them', link: 'google' }
-  ],
-
-  reviews: {
-    eyebrow: 'In their words',
-    title: 'What our clients say.',
-    link: 'All reviews on Google',
-    stars: '5 out of 5 stars',
-    source: 'Excerpt from a Google review · December 2026',
-    meta: '5.0 / 5 · 23 Google reviews · Rating checked on 3 December 2026.'
+    sticky: 'Book',
+    priceLabel: 'Price',
+    discover: 'Discover',
+    illustrative: 'Illustrative image'
   },
 
   faq: {
     eyebrow: 'Before your visit',
     title: 'Your questions, answered.',
     items: [
-      {
-        q: 'What is a Russian manicure?',
-        a: 'A meticulous prep of the nail and the cuticle line for a clean, precise result. At MIEL it is part of every manicure, from classic polish to gel extensions.'
-      },
-      {
-        q: 'Which treatment should I choose?',
-        a: 'For groomed natural nails, the Russian manicure with or without classic polish. For colour that lasts, gel polish. To strengthen the nail, a gel overlay; to add length, an extension. Not sure? Message us and we will guide you.'
-      },
-      {
-        q: 'How do I book an appointment?',
-        a: 'Online with Planity, where every treatment is listed with its duration and price. You can also message us on WhatsApp or call +33 6 73 29 53 07.'
-      },
-      {
-        q: 'I already have a set. What should I book?',
-        a: 'Add the removal that matches what you are wearing (gel polish, gel, tips or acrylic), or choose an infill if you are keeping your gel set. Send us a photo if in doubt.'
-      }
+      ['How do I book an appointment?', 'By phone on +212 5 37 56 50 88 or by private message on Instagram (@maisonminae.ma). You can also prepare your request online on the Booking page.'],
+      ['Where is Maison Minaé?', 'Shop no. 11, Building B, at the corner of Al Hodal and Ananas streets, in Hay Riad, Rabat.'],
+      ['What are your opening hours?', 'The Maison is open 7 days a week, from 9:30 am to 7:30 pm.'],
+      ['Which services do you offer?', 'Hair and haircare, Head Spa, nails (manicure and pedicure), facials and beauty diagnosis: skin analysis and scalp analysis.'],
+      ['Do you offer personalised treatments?', 'Yes. With every hair treatment you are offered a personalised diagnosis with scalp analysis. For skin, our Skin Analyzer assesses hydration, pores, wrinkles, pigmentation, sebum and imperfections to guide the choice of treatment.']
     ],
-    cta: 'A question? Message us'
+    cta: 'Another question? Message us'
   },
 
   bookBand: {
     eyebrow: 'A moment for you',
-    title: 'Give your hands this moment.',
-    text: 'Choose your treatment and time slot online with Planity.',
-    cta: 'Book an appointment'
-  },
-
-  menu: {
-    lead: 'The treatment menu, exactly as it is offered for booking.',
-    expand: 'Show or hide'
+    title: 'Treat yourself to a moment.',
+    text: 'Discover the Maison Minaé experience and choose the treatment that suits you.',
+    cta: 'Book an appointment',
+    secondary: 'Contact us'
   },
 
   home: {
     hero: {
-      eyebrow: 'Nail care studio · Paris 8e',
-      title: 'MIEL Paris',
-      script: 'The art of nail care',
-      text: 'The precise touch of a Russian manicure, and a calm moment that is yours alone.',
-      cta: 'Explore treatments',
-      corner: '79 boulevard de Courcelles · Paris 8e'
+      eyebrow: 'Beauty house · Rabat',
+      titleA: 'The art of revealing',
+      titleB: 'your beauty.',
+      text: 'A world where personalised care, expertise and wellbeing come together.',
+      cta: 'Book an appointment',
+      secondary: 'Explore our services',
+      corner: 'Hay Riad · Rabat'
     },
+    maison: {
+      eyebrow: 'The Minaé world',
+      title: 'A house devoted to your beauty.',
+      paragraphs: [
+        'In the heart of Hay Riad, Maison Minaé brings your hair, hands and skin under one roof, around a simple idea: understand before caring.',
+        'Diagnosis, carefully chosen professional ranges, relaxing rituals: every appointment is designed around you.'
+      ],
+      cta: 'Discover the Maison',
+      tagline: 'Our expertise, devoted to your beauty'
+    },
+    universes: { eyebrow: 'Our expertise', title: 'Treatments designed for you.', link: 'All services' },
+    signature: { eyebrow: 'Signature', title: 'A moment for yourself.', text: 'Discover a ritual devoted to the scalp, combining expert hands, targeted care and relaxation.', cta: 'Discover the Head Spa', quote: 'Care for your hair. Rest for your mind.' },
+    haircare: {
+      eyebrow: 'Professional haircare',
+      title: 'The art of beautiful hair.',
+      text: 'Every head of hair is different. The Maison has selected five ORIBE ranges according to what hair needs, and offers the Tokio Inkarami repair ritual.',
+      needs: ['Repair', 'Shine', 'Strength', 'Colour protection', 'Scalp balance'],
+      note: 'The ORIBE ranges are available as treatments at the Maison and for sale on site.',
+      cta: 'Discover our hair rituals'
+    },
+    diagnosis: {
+      eyebrow: 'Beauty diagnosis',
+      title: 'Every beauty is unique.',
+      points: [
+        ['Understanding your needs', 'Analysis comes before treatment, for skin and scalp alike.'],
+        ['Analysing your skin', 'The Skin Analyzer assesses hydration, pores, wrinkles, pigmentation, sebum and imperfections.'],
+        ['Analysing your scalp', 'A personalised diagnosis, offered with every hair treatment.'],
+        ['Choosing the right treatment', 'Targeted treatments that answer what your skin and hair really need.']
+      ],
+      cta: 'Discover our expertise'
+    },
+    experience: { eyebrow: 'The Maison', title: 'A pause of serenity.', text: 'Soft light, warm materials, attentive hands: a place designed so that care begins the moment you arrive.', cta: 'See the gallery' }
+  },
+
+  maison: {
+    hero: { eyebrow: 'The Maison', title: 'Beauty and wellbeing, under one roof.' },
     intro: {
       eyebrow: 'Our approach',
-      title: 'The right gesture. Effortless beauty.',
-      text: 'On boulevard de Courcelles, MIEL cares for your nails with the rigour of the Russian manicure: cuticles worked to the millimetre, a shape drawn for your hands, a finish chosen with you.',
-      cta: 'Discover the studio'
+      title: 'Our expertise, devoted to your beauty.',
+      paragraphs: [
+        'Maison Minaé is a beauty and wellbeing house in Hay Riad, Rabat, bringing together hair and haircare, Head Spa, nails, facials and beauty diagnosis.',
+        'One conviction guides every appointment: beautiful skin, like beautiful hair, starts with a clear understanding of its needs.'
+      ]
     },
-    cards: {
-      eyebrow: 'Treatments',
-      title: 'A treatment for every wish.',
-      link: 'See the menu & prices',
+    pillars: {
+      eyebrow: 'What guides us',
+      title: 'Three kinds of attention.',
       items: [
-        { image: 'nailsNude', title: 'Russian manicure', text: 'A meticulous nail and cuticle prep, then the finish of your choice.', cta: 'Manicures', hash: '#master-miel' },
-        { image: 'pedicure', title: 'Pedicure', text: 'Complete foot care, comfortably settled in our dedicated space.', cta: 'Pedicures', hash: '#pedicure' },
-        { image: 'nailsPink', title: 'Gel & extensions', text: 'Strengthen the natural nail or add length, with a made-to-measure structure.', cta: 'Choose my finish', hash: '#master-miel' }
+        ['Understand', 'Skin analysis with the Skin Analyzer, a scalp diagnosis with every hair treatment.'],
+        ['Choose', 'Carefully selected professional brands: ORIBE, Tokio Inkarami, Esthemax.'],
+        ['Take time', 'Open 7 days a week, so you can take a pause whenever you wish.']
       ]
     },
-    split: {
-      eyebrow: 'The studio · Paris 8e',
-      title: 'A pause in the heart of Paris.',
-      paragraphs: [
-        'Soft light, natural materials, only a few chairs: the studio was designed like a private salon, where care begins the moment you step inside.',
-        'Take your time choosing a shade. For everything else, simply settle in.'
-      ],
-      cta: 'Step into the studio'
+    visit: { eyebrow: 'Visit us', title: 'Hay Riad, Rabat.' }
+  },
+
+  prestations: {
+    hero: { eyebrow: 'Our services', title: 'Five universes, one kind of attention.', text: 'Every service starts with listening to your needs. Prices are shared on request.' },
+    link: 'Explore'
+  },
+
+  service: {
+    servicesEyebrow: 'Services',
+    servicesTitle: 'At the Maison.',
+    experienceEyebrow: 'The experience',
+    experienceTitle: 'How your treatment unfolds.',
+    galleryEyebrow: 'In pictures',
+    brandsEyebrow: 'Brands',
+    brandsTitle: 'Used at the Maison.',
+    analysesEyebrow: 'What we analyse',
+    faqTitle: 'Frequently asked.',
+    relatedEyebrow: 'Also discover',
+    bookThis: 'Request an appointment'
+  },
+
+  marques: {
+    hero: { eyebrow: 'Our brands', title: 'Brands chosen with care.', text: 'The brands below are used for treatments at the Maison. The ORIBE ranges are also sold on site. No online sales.' },
+    disclaimer: 'ORIBE, Tokio Inkarami, Esthemax and Hydrojelly are trademarks of their respective owners.',
+    cta: 'Discover our hair treatments'
+  },
+
+  galerie: {
+    hero: { eyebrow: 'Gallery', title: 'The world of Maison Minaé.' },
+    filtersLabel: 'Filter the gallery',
+    filters: { all: 'All', coiffure: 'Hair', ongles: 'Nails', 'head-spa': 'Head Spa', soins: 'Treatments', maison: 'The Maison' },
+    note: 'Illustrative images: the gallery will feature the Maison’s own photographs.',
+    open: 'Enlarge',
+    lightbox: { close: 'Close', prev: 'Previous image', next: 'Next image', counter: (i, n) => `${i} / ${n}` },
+    instagram: 'Follow the Maison on Instagram'
+  },
+
+  tarifs: {
+    hero: { eyebrow: 'Prices', title: 'The Maison’s menu.', text: 'Prices and durations are shared on request, by phone or by message. The detailed menu is also shown in the “La Carte” story on Instagram.' },
+    filtersLabel: 'Show a universe',
+    all: 'All universes',
+    book: 'Book'
+  },
+
+  reservation: {
+    hero: { eyebrow: 'Booking', title: 'Choose your moment.', text: 'The Maison takes appointments by phone and by private message on Instagram.' },
+    channels: {
+      phoneTitle: 'By phone',
+      phoneText: '7 days a week, 9:30 am to 7:30 pm.',
+      messageTitle: 'By private message',
+      messageText: 'Message us on Instagram, @maisonminae.ma.'
     },
-    gallery: {
-      eyebrow: 'Our work',
-      title: 'The work, as it is.',
-      link: 'Follow MIEL on Instagram'
+    form: {
+      eyebrow: 'Prepare your request',
+      title: 'Your request, in a few steps.',
+      intro: 'Prepare your request here, then send it to the Maison by message or read it out by phone. The time you choose is a preference: your appointment is only confirmed once the Maison replies.',
+      steps: ['Universe', 'Service', 'Date & time', 'Your details', 'Summary'],
+      stepOf: (i, n) => `Step ${i} of ${n}`,
+      categoryLegend: 'Which universe interests you?',
+      serviceLegend: 'Which service?',
+      serviceAdvice: 'I would like advice',
+      serviceAdviceText: 'Not sure yet: the Maison will guide you.',
+      dateLabel: 'Preferred date',
+      timeLabel: 'Preferred time',
+      timeHint: 'Between 9:30 am and 7:30 pm, 7 days a week.',
+      nameLabel: 'Full name',
+      phoneLabel: 'Phone',
+      phoneHint: 'So the Maison can call you back.',
+      noteLabel: 'Details (optional)',
+      notePlaceholder: 'Hair length, preferred finish, first visit…',
+      back: 'Back',
+      next: 'Continue',
+      review: 'Review my request',
+      summaryTitle: 'Your request',
+      summary: { category: 'Universe', service: 'Service', when: 'Preference', name: 'Name', phone: 'Phone', note: 'Details' },
+      sendTitle: 'Send to the Maison',
+      sendInstagram: 'Copy and message on Instagram',
+      sendCall: 'Call the Maison',
+      sendEndpoint: 'Send the request',
+      copied: 'Request copied. Paste it into your Instagram message.',
+      copyFailed: 'Could not copy: select the text above to copy it.',
+      sent: 'Request sent. The Maison will contact you to confirm or suggest another time.',
+      sendError: 'Sending failed. Please call the Maison or message it on Instagram.',
+      disclaimer: 'This is an appointment request, not a confirmed booking.',
+      required: 'Please fill in this field.',
+      invalidPhone: 'Enter a valid phone number.',
+      invalidTime: 'Choose a time between 9:30 am and 7:30 pm.',
+      pastDate: 'Choose a date from today onwards.',
+      messageIntro: 'Hello Maison Minaé, I would like to book an appointment.',
+      noJs: 'To prepare your request online, enable JavaScript. You can also call the Maison on +212 5 37 56 50 88.'
     }
   },
 
-  services: {
-    intro: {
-      eyebrow: 'MIEL craftsmanship',
-      title: 'Detail makes the difference.',
-      text: 'Every manicure combines nail shaping with precise cuticle care. Classic polish, gel polish, overlay or extension: the finish follows your wish.',
-      chips: [
-        { label: 'Master MIEL', hash: '#master-miel' },
-        { label: 'Master Arezou', hash: '#master-arezou' },
-        { label: 'Pedicure', hash: '#pedicure' }
-      ]
-    },
-    gallery: {
-      eyebrow: 'Our work',
-      title: 'Precision, in pictures.',
-      link: 'See Instagram'
-    }
-  },
-
-  studio: {
-    split: {
-      eyebrow: 'Welcome to MIEL',
-      title: 'Taking time, at last.',
-      paragraphs: [
-        'MIEL is a studio dedicated to nail care at 79 boulevard de Courcelles. People come for the precision, and come back for the pause it offers.',
-        'Manicure stations bathed in light and a separate pedicure area: everything invites you to settle in.'
-      ],
-      list: ['The Russian manicure, our signature', 'A dedicated pedicure space', 'The MIEL ritual, depending on your treatment']
-    },
-    gallery: {
-      eyebrow: 'The studio in pictures',
-      title: 'A place to linger.'
-    },
-    visit: {
-      eyebrow: 'Visit us',
-      title: 'Your MIEL address.',
-      text: 'Available time slots are listed on Planity. A question before your visit? The team will answer.',
-      map: 'View on Google Maps',
-      write: 'Message us'
-    }
-  },
-
-  shop: {
-    split: {
-      eyebrow: 'To discover at the studio',
-      title: 'One shade, your signature.',
-      paragraphs: [
-        'A discreet nude, a deep shade or a pearly sheen: choosing your colour is part of the treatment.',
-        'Our selection of shades can be discovered at the studio. The team will suggest a finish that suits your wishes and the treatment you booked.',
-        'To find out which products are available, get in touch.'
-      ],
-      cta: 'Chat with MIEL'
-    },
-    gallery: {
-      eyebrow: 'Shades, as worn',
-      title: 'Find your inspiration.',
-      captions: ['Deep shades', 'Luminous pearls', 'Powdery pinks', 'Delicate nudes'],
-      cta: 'Book your treatment'
-    }
-  },
-
-  booking: {
-    intro: {
-      eyebrow: 'Your next visit',
-      title: 'Choose your moment.',
-      text: 'Duration and price are listed for every treatment. If you are already wearing a set, remember to add the right removal or infill.',
-      cta: 'Book directly on Planity'
-    }
+  contact: {
+    hero: { eyebrow: 'Contact', title: 'Coming to the Maison.' },
+    map: 'Open in Google Maps',
+    write: 'Message on Instagram'
   },
 
   privacy: {
     title: 'Privacy policy',
-    updated: 'Last updated: 3 December 2026',
+    updated: 'Last updated: 7 December 2026',
     sections: [
-      { h: 'Who we are', p: 'MIEL Paris (mielparis.fr) processes the data needed to book appointments and reply to your messages.' },
-      { h: 'Data controller', p: 'MIEL — 79 boulevard de Courcelles, 75008 Paris — {email}.' },
-      { h: 'Data concerned', p: 'The identity and contact details you share with us via Planity, WhatsApp, phone or email, and the content of your messages.' },
-      { h: 'Purposes', p: 'Managing appointments and client relations.' },
-      { h: 'Cookies', p: 'This site sets no analytics or advertising cookies. Only the dismissal of the welcome message is remembered, in your browser’s local storage.' },
-      { h: 'Your rights', p: 'Access, rectification, erasure, restriction, objection and portability: write to us at {email}. You may also contact the CNIL.' }
+      ['Data controller', 'Maison Minaé — Shop no. 11, Building B, corner of Al Hodal and Ananas streets, Hay Riad, Rabat. Phone: +212 5 37 56 50 88.'],
+      ['Data concerned', 'The information you give us to book an appointment (name, phone, requested service, details), by phone or by private message on Instagram.'],
+      ['Request form', 'The form on the Booking page stores nothing on our servers: it prepares a message that you choose to send yourself on Instagram or read out by phone.'],
+      ['Purpose', 'Organising your appointments and answering your questions.'],
+      ['Cookies', 'This site sets no analytics or advertising cookies. Only the dismissal of the welcome message is remembered, in your browser’s local storage.'],
+      ['Your rights', 'You can ask to access, correct or delete your data by contacting the Maison by phone, in line with Moroccan law no. 09-08 on the protection of individuals with regard to the processing of personal data.']
     ]
   },
 
-  notFound: {
-    eyebrow: 'Error 404',
-    title: 'This page has slipped away.',
-    text: 'The link may be old, or the page may have moved.',
-    home: 'Back to home',
-    services: 'See treatments'
-  }
+  notFound: { eyebrow: 'Error 404', title: 'This page has slipped away.', text: 'The link may be old, or the page may have moved.', home: 'Back to home', services: 'See our services' }
 };

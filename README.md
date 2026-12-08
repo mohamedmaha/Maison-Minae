@@ -1,66 +1,95 @@
-# MIEL Paris — website rebuild
+# Maison Minaé — website
 
-A static, multilingual (FR / EN / RU) rebuild of [mielparis.fr](https://mielparis.fr/), reproducing its layout, type scale, colour system, spacing and interactions. The measured specification is in [docs/reference-audit.md](docs/reference-audit.md).
+Static, bilingual (French by default, English) website for **Maison Minaé**, a beauty and wellbeing house in Hay Riad, Rabat. Business facts come from the Maison’s verified Instagram profile; see [docs/BRAND_AUDIT.md](docs/BRAND_AUDIT.md).
 
-No dependencies: Node 18+ is the only requirement.
+> **Private demonstration.** The build is `noindex` and photography is licensed stand-in imagery until the owner authorises publication and supplies brand assets. See [docs/MISSING_BUSINESS_INFORMATION.md](docs/MISSING_BUSINESS_INFORMATION.md).
+
+## Commands
+
+Node 22+ (no dependencies).
 
 ```
 npm run dev     # build, then serve dist/ on http://localhost:4321
 npm run build   # write the static site to dist/
-npm run check   # build, then verify links, anchors, headings, alt text, images, fonts and copy
+npm run check   # build, then verify links, anchors, headings, alt text, images, fonts, legacy-brand references
+npm run e2e     # headless-browser tests: 28 pages × 9 viewports + interactions (needs `npm run serve` running)
+npm run shots   # full-page screenshots into docs/screenshots/latest (needs the server)
 ```
 
-`dist/` can be deployed to any static host (Netlify, Vercel, Cloudflare Pages, S3, nginx). Clean URLs (`/services/`) map to `index.html` files, and `404.html` is the not-found page.
+`npm run e2e` and `npm run shots` drive a locally installed Edge or Chrome (set `BROWSER=/path/to/chrome` if it is not found).
 
-## Self-hosted images and fonts
+## Deployment
 
-The built site loads nothing from third parties: no image CDN, no font CDN, no analytics.
+1. Set the production environment and build:
 
-- **Images.** `img()` in `src/content/images.js` points every photo at `/images/<name>-<ratio>-<width>.webp`. On build, any size not yet in `src/public/images/` is downloaded once and kept there (57 files, about 5 MB). Hero photos are preloaded.
-- **Fonts.** `scripts/fonts.mjs` downloads Satoshi (Fontshare, ITF Free Font License), Petrona and Dancing Script (Google Fonts, SIL Open Font License) as WOFF2 into `src/assets/fonts/` (9 files, about 270 KB) and writes their `@font-face` rules, which the build puts in front of `main.css`. The three fonts used above the fold are preloaded.
+   ```
+   SITE_URL=https://www.your-domain.ma INDEXABLE=true npm run build
+   ```
 
-Both caches are meant to be committed, so builds and deploys work offline. The first build without them needs a network connection. Delete `src/assets/fonts/` to re-fetch fonts; delete an image file to re-fetch that size.
+   - `SITE_URL` enables canonical URLs, `hreflang`, Open Graph images and `sitemap.xml`.
+   - `INDEXABLE=true` removes `noindex` and opens `robots.txt`. **Only set it once the owner has approved publication.**
+   - Optional `BOOKING_ENDPOINT=https://…` (e.g. a Formspree form) adds a “Send the request” button to the booking form.
+2. Upload `dist/` to any static host (Netlify, Cloudflare Pages, Vercel, S3 + CloudFront, nginx).
+   - `dist/_redirects` gives Netlify and Cloudflare Pages real 301s from the previous site’s addresses (`/services/`, `/le-studio/`, `/shop/`, `/reserver/`, `/privacy-policy/`, `/ru/…`). Other hosts use the HTML redirect pages generated at the same paths.
+   - Serve `404.html` for unknown paths.
+3. Run `npm run check` (and `npm run e2e` against a local server) before each deployment.
 
 ## Structure
 
 ```
-build.mjs                 Static generator: every page × every locale → dist/
-serve.mjs                 Local static server (mirrors a static host)
-scripts/fonts.mjs         Downloads and self-hosts the web fonts
-scripts/check-links.mjs   QA over the built HTML and stylesheet
-src/content/site.js       Business facts: address, phone, links, rating, reviews, routes
-src/content/services.js   Treatment menu (50 items, durations, prices, 3 languages)
-src/content/images.js     Image registry and responsive <img> helper
-src/content/i18n/*.js     All page copy per language
-src/templates/            Layout (header, drawer, footer, dialog) and page templates
-src/assets/css/main.css   Design tokens, components, breakpoints
-src/assets/js/main.js     Drawer, language menu, first-visit dialog (pages work without it)
-src/assets/fonts/         Self-hosted WOFF2 fonts + generated fonts.css
-src/public/images/        Self-hosted photos (WebP), filled by the build
-src/public/               Files copied as-is (favicon, manifest)
+build.mjs                   Static generator: pages × locales → dist/, redirects, robots, sitemap
+serve.mjs                   Local static server (mirrors a static host, 404 included)
+scripts/fonts.mjs           Downloads and self-hosts Cormorant Garamond + Manrope (OFL)
+scripts/check-links.mjs     Static QA over dist/
+scripts/e2e.mjs             Headless-browser QA (responsive sweep + interactions)
+scripts/screenshots.mjs     Full-page screenshots
+scripts/lib/cdp.mjs         Minimal DevTools-protocol driver used by the two scripts above
+src/content/site.js         Business facts with their sources, booking channels, routes
+src/content/services.js     Universes, verified services (price/duration fields), brands
+src/content/images.js       Image registry (sources, alt text, gallery tags) + responsive <img>
+src/content/i18n/fr.js, en.js  All copy
+src/templates/              Layout (header, services menu, drawer, footer) and every page
+src/assets/css/main.css     Design tokens, components, motion, breakpoints
+src/assets/js/main.js       Drawer, dropdowns, reveals, gallery + lightbox, price filter, booking request
+src/public/                 Copied as-is: favicon, manifest, self-hosted photos (images/)
+docs/                       Audits, inventories, test results, screenshots
 ```
 
 ## Routes
 
-| FR | EN | RU |
-| --- | --- | --- |
-| `/` | `/en/` | `/ru/` |
-| `/services/` | `/en/services/` | `/ru/services/` |
-| `/le-studio/` (`#venir` = address) | `/en/le-studio/` | `/ru/le-studio/` |
-| `/shop/` | `/en/shop/` | `/ru/shop/` |
-| `/reserver/` | `/en/reserver/` | `/ru/reserver/` |
-| `/privacy-policy/` | `/en/privacy-policy/` | `/ru/privacy-policy/` |
+| French | English |
+| --- | --- |
+| `/` | `/en/` |
+| `/la-maison/` | `/en/la-maison/` |
+| `/prestations/` and `/prestations/{coiffure, head-spa, onglerie, soins-visage, diagnostic}/` | `/en/prestations/…` |
+| `/nos-marques/` · `/galerie/` · `/tarifs/` · `/reservation/` · `/contact/` · `/politique-de-confidentialite/` | `/en/…` |
 
-Every page has a canonical URL, `hreflang` alternates, Open Graph tags, and a `sitemap.xml` entry. Home and Studio include `NailSalon` structured data.
+## Updating content
 
-## Before launch
+- **Business facts** (phone, hours, address, links): `src/content/site.js`.
+- **Services and prices**: `src/content/services.js`. A service is published only with `verification: 'verified'`. Set `price` (in MAD) and `duration` (minutes) when the Maison supplies them; otherwise the site shows « Tarif sur demande ». Prices and booking links then update on the universe page, the price list and the booking form.
+- **Copy**: `src/content/i18n/fr.js` and `en.js`.
+- **Booking channels**: `site.booking` in `site.js`. WhatsApp stays disabled until a WhatsApp number is verified.
+- **Reviews**: add verified, authorised entries to `site.reviews` (the section is hidden while the list is empty).
 
-These need a decision or material from the brand owner:
+## Replacing photography
 
-1. **Photography.** All photos are freely licensed Unsplash stand-ins, listed in `src/content/images.js`. They are not photos of the MIEL studio. Swap in the brand's own photography there: put the files in `src/public/images/` with the names `img()` expects, or change `variant()` to read local originals.
-2. **Heading typeface.** The reference uses Kefa III, a commercial face, so Petrona (Google Fonts, OFL) stands in. If the brand holds a Kefa III web licence, change `--font-heading` in `main.css` and add its `@font-face`.
-3. **Logo.** The wordmark is typeset in Dancing Script; it is not the brand's logo artwork. Replace `logo()` in `src/templates/components.js` with the official SVG.
-4. **Russian typography.** None of the three font families includes Cyrillic, so Russian pages fall back to system fonts (Segoe UI / San Francisco for text, Times-like serif for headings). If Russian visitors matter, add Cyrillic-capable companions to the `--font-*` stacks.
-5. **Facts to re-verify.** Rating (5.0 / 23 reviews), the three review excerpts, prices and durations were copied from mielparis.fr on 3 December 2026 and change over time (`src/content/site.js`, `src/content/services.js`).
-6. **Privacy policy.** The text reflects this build, which sets no cookies. Have it reviewed, and add a consent banner before adding any analytics.
-7. **Booking.** Every “Réserver” button opens the studio's Planity page. Planity deep links per service can be added to `services.js` if needed.
+1. Put the Maison’s photos in `src/brand-photos/` (JPG, PNG or WebP, at least 2560 px on the long side).
+2. In `src/content/images.js`, add `original: 'brand-photos/<file>'` to the entry you are replacing, and update its `alt` text.
+3. `npm install sharp` (once), then `npm run build`: every size is cropped (subject-aware) and converted to WebP.
+4. When every photo is the Maison’s own, set `imagery: 'brand'` in `site.js` to remove the “illustrative” notes.
+
+## Logo
+
+The header uses a typeset wordmark because no logo file was supplied. Replace `logo()` in `src/templates/components.js` with the official SVG, and `src/public/favicon.svg` with the lotus mark.
+
+## Documentation
+
+- [docs/MAISON_MINAE_TRANSFORMATION_PLAN.md](docs/MAISON_MINAE_TRANSFORMATION_PLAN.md) — what was preserved, changed, removed and added
+- [docs/BRAND_AUDIT.md](docs/BRAND_AUDIT.md) — sources and verified facts
+- [docs/SERVICE_INVENTORY.md](docs/SERVICE_INVENTORY.md) — published and excluded services
+- [docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md) — every asset, its licence and status
+- [docs/MISSING_BUSINESS_INFORMATION.md](docs/MISSING_BUSINESS_INFORMATION.md) — what the owner needs to supply
+- [docs/VISUAL_QUALITY_REPORT.md](docs/VISUAL_QUALITY_REPORT.md) — before/after comparison and scoring
+- [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) — automated and manual test results
+- [docs/reference-audit.md](docs/reference-audit.md) — the original design benchmark (historical)

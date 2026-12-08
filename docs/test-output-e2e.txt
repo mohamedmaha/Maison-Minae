@@ -1,0 +1,36 @@
+Responsive sweep: 28 pages × 9 viewports
+  ✓ 1920×1080: 28 pages fit, images load, no console errors
+  ✓ 1440×900: 28 pages fit, images load, no console errors
+  ✓ 1280×800: 28 pages fit, images load, no console errors
+  ✓ 1024×768: 28 pages fit, images load, no console errors
+  ✓ 768×1024: 28 pages fit, images load, no console errors
+  ✓ 430×932: 28 pages fit, images load, no console errors
+  ✓ 390×844: 28 pages fit, images load, no console errors
+  ✓ 375×667: 28 pages fit, images load, no console errors
+  ✓ 320×568: 28 pages fit, images load, no console errors
+Interaction tests
+  ✓ Services menu opens on click (aria-expanded, 5 universes + 3 links) — {"vis":"visible","exp":"true","links":8}
+  ✓ Services menu closes with Escape — hidden
+  ✓ Language menu links to the same page in each language — /prestations/onglerie/* /en/prestations/onglerie/
+  ✓ FAQ item opens
+  ✓ Gallery filters (12 → 3 nails → 12) — 12 → 3 → 12
+  ✓ Lightbox opens, arrow keys navigate, Escape closes and returns focus — 2 / 12, alt="Salle de soin aux boiseries chaudes, fauteuils arrondis et lit de soin"
+  ✓ Prices filter shows one universe; every price reads "Tarif sur demande" or included — head-spa; Tarif : Tarif sur demande | Tarif : Offert avec les soins capillaires
+  ✓ Booking: cannot continue without choosing a universe — Merci de compléter ce champ.
+  ✓ Booking: services filtered to the chosen universe (+ advice) — head-spa,conseil
+  ✓ Booking: a past date is refused — Choisissez une date à partir d’aujourd’hui.
+  ✓ Booking: review shows the request, a not-confirmed notice, Instagram and phone channels only — Univers : Head Spa / Prestation : Head Spa
+  ✓ Booking: "copy and message" prepares the text (link not followed) — Demande copiée. Collez-la dans votre message Instagram.
+  ✓ Booking: back button returns to the previous step
+  ✓ Booking deep link from a service row preselects universe and service — {"step":"3","cat":"coiffure","svc":"soin-tokio-inkarami"}
+  ✓ Scroll reveals: every element revealed after scrolling — 0/26 still hidden
+  ✓ No console errors on desktop pages
+  ✓ Reduced motion: no content hidden by animations — 0 hidden
+  ✓ Mobile drawer opens (focus inside), Escape closes and returns focus — {"open":true,"focus":"drawer__close","x":0,"inert":false} → {"open":false,"focus":"header__toggle","inert":true}
+  ✓ Mobile booking bar: hidden on the first screen, then Réserver + click-to-call — {"hiddenAtTop":true,"shownAfter":true,"book":"/reservation/","call":"tel:+212537565088"}
+  ✓ Unknown address returns the 404 page
+  ✓ Old MIEL-era addresses redirect to the new pages
+  ✓ Private demo is not indexable (robots Disallow + noindex)
+
+31/31 checks passed
+exit 0

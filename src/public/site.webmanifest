@@ -1,9 +1,10 @@
 {
-  "name": "MIEL Paris",
-  "short_name": "MIEL",
+  "name": "Maison Minaé",
+  "short_name": "Minaé",
+  "lang": "fr",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#fffdf7",
-  "theme_color": "#fffdf7",
+  "background_color": "#FBF8F4",
+  "theme_color": "#FBF8F4",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

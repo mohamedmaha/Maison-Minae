@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "miel",
+      "name": "minae",
       "runtimeExecutable": "node",
       "runtimeArgs": ["serve.mjs"],
       "port": 4321

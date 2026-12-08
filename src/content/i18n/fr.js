@@ -1,267 +1,275 @@
+// Copy for the French site (default). Business facts come from src/content/site.js;
+// editorial lines are proposals pending the Maison's approval (see docs/MISSING_BUSINESS_INFORMATION.md).
 export default {
   code: 'fr',
   label: 'FR',
   name: 'Français',
-  ogLocale: 'fr_FR',
+  ogLocale: 'fr_MA',
 
   meta: {
-    siteName: 'MIEL Paris',
-    home: {
-      title: 'MIEL Paris – L’art du soin des ongles · Manucure russe Paris 8e',
-      description: 'Studio de manucure russe, pédicure et extensions en gel au 79 boulevard de Courcelles, Paris 8e. Réservation en ligne sur Planity.'
-    },
-    services: {
-      title: 'Soins & tarifs – MIEL Paris',
-      description: 'La carte complète de MIEL Paris : manucure russe, semi-permanent, gainage, extensions en gel, pédicure, nail art et déposes. Durées et prix.'
-    },
-    studio: {
-      title: 'Le studio – MIEL Paris',
-      description: 'Un studio de soin des ongles au 79 boulevard de Courcelles, Paris 8e. Adresse, accès et contact.'
-    },
-    shop: {
-      title: 'La sélection MIEL – MIEL Paris',
-      description: 'Les teintes et finitions à découvrir au studio MIEL Paris, avec les conseils de l’équipe.'
-    },
-    booking: {
-      title: 'Réserver – MIEL Paris',
-      description: 'Choisissez votre soin et votre créneau chez MIEL Paris. Durées et tarifs de chaque prestation, réservation sur Planity.'
-    },
-    privacy: {
-      title: 'Politique de confidentialité – MIEL Paris',
-      description: 'Comment MIEL Paris traite vos données personnelles.'
-    },
-    notFound: {
-      title: 'Page introuvable – MIEL Paris',
-      description: 'Cette page n’existe pas ou a été déplacée.'
-    }
+    siteName: 'Maison Minaé',
+    home: { title: 'Maison Minaé – Maison de beauté à Hay Riad, Rabat', description: 'Coiffure et soins capillaires, Head Spa, onglerie, soins du visage et diagnostic beauté à Hay Riad, Rabat. Ouvert 7j/7, de 9h30 à 19h30.' },
+    maison: { title: 'La Maison – Maison Minaé, Rabat', description: 'Maison Minaé, maison de beauté et de bien-être à Hay Riad, Rabat : son approche, ses univers de soin et son adresse.' },
+    prestations: { title: 'Nos prestations – Maison Minaé, Rabat', description: 'Coiffure et soins capillaires, Head Spa, onglerie, soins du visage et diagnostic beauté chez Maison Minaé, Hay Riad.' },
+    coiffure: { title: 'Coiffure & soins capillaires à Hay Riad – Maison Minaé', description: 'Soins capillaires ORIBE et Tokio Inkarami, avec diagnostic et analyse du cuir chevelu offerts pour tout soin capillaire. Hay Riad, Rabat.' },
+    'head-spa': { title: 'Head Spa à Rabat – Maison Minaé', description: 'Le Head Spa de Maison Minaé à Hay Riad : un rituel dédié au cuir chevelu et un vrai moment de lâcher-prise.' },
+    onglerie: { title: 'Onglerie à Hay Riad – Manucure & pédicure – Maison Minaé', description: 'Manucure et pédicure chez Maison Minaé, Hay Riad, Rabat. Réservation par téléphone ou message privé.' },
+    'soins-visage': { title: 'Soins du visage à Rabat – Maison Minaé', description: 'Soin visage Esthemax au masque Hydrojelly® et analyse de peau au Skin Analyzer chez Maison Minaé, Hay Riad.' },
+    diagnostic: { title: 'Diagnostic beauté – analyse de peau et du cuir chevelu – Maison Minaé', description: 'Analyse de peau au Skin Analyzer et analyse du cuir chevelu chez Maison Minaé, Hay Riad, Rabat.' },
+    marques: { title: 'Nos marques – ORIBE, Tokio Inkarami, Esthemax – Maison Minaé', description: 'Les marques utilisées à Maison Minaé : soins capillaires ORIBE et Tokio Inkarami, soin visage Esthemax.' },
+    galerie: { title: 'Galerie – Maison Minaé', description: 'Coiffure, onglerie, Head Spa, soins et l’univers de la Maison.' },
+    tarifs: { title: 'Tarifs – Maison Minaé, Rabat', description: 'La carte des prestations de Maison Minaé par univers. Tarifs communiqués sur demande.' },
+    reservation: { title: 'Réservation – Maison Minaé, Rabat', description: 'Réservez chez Maison Minaé par téléphone au 05 37 56 50 88 ou par message privé sur Instagram, ou préparez votre demande en ligne.' },
+    contact: { title: 'Contact & accès – Maison Minaé, Hay Riad', description: 'Maison Minaé, Magasin n°11, Bâtiment B, angle des rues Al Hodal et Ananas, Hay Riad, Rabat. Ouvert 7j/7, 9h30–19h30. 05 37 56 50 88.' },
+    privacy: { title: 'Politique de confidentialité – Maison Minaé', description: 'Comment Maison Minaé traite vos données personnelles.' },
+    notFound: { title: 'Page introuvable – Maison Minaé', description: 'Cette page n’existe pas ou a été déplacée.' }
   },
 
   ui: {
     skip: 'Aller au contenu',
-    announcement: 'L’art du soin des ongles · Manucure russe · Paris 8e',
+    announcement: ['Maison Minaé — Hay Riad, Rabat', 'Ouvert 7j/7, de 9h30 à 19h30'],
     home: 'Accueil',
     menuOpen: 'Ouvrir le menu',
     menuClose: 'Fermer le menu',
     mainNav: 'Navigation principale',
     language: 'Langue',
-    languageCurrent: 'Langue actuelle : Français',
-    book: 'Prendre rendez-vous',
-    bookShort: 'Réserver',
-    shopShort: 'Boutique',
+    book: 'Réserver',
+    bookLong: 'Réserver un rendez-vous',
     nav: {
-      services: 'Les soins',
-      servicesLong: 'Les soins & tarifs',
-      studio: 'Le studio',
-      shop: 'La sélection MIEL',
-      find: 'Nous trouver',
-      reviews: 'Les avis Google'
+      maison: 'La Maison',
+      prestations: 'Nos prestations',
+      allServices: 'Toutes les prestations',
+      marques: 'Nos marques',
+      galerie: 'Galerie',
+      tarifs: 'Tarifs',
+      contact: 'Contact'
     },
     newTab: '(nouvel onglet)',
+    call: 'Appeler la Maison',
+    message: 'Écrire sur Instagram',
+    directions: 'Itinéraire',
+    hoursLabel: 'Horaires',
+    hours: 'Ouvert 7j/7, de 9h30 à 19h30',
+    addressLabel: 'Adresse',
+    phoneLabel: 'Téléphone',
     footer: {
-      tagline: 'L’art du soin des ongles, jusque dans le moindre détail.',
-      house: 'La maison',
+      intro: 'Maison de beauté et de bien-être à Hay Riad, Rabat.',
+      house: 'La Maison',
+      services: 'Prestations',
       visit: 'Nous rendre visite',
       follow: 'Restons en lien',
-      directions: 'Itinéraire',
-      instagram: 'Instagram',
-      whatsapp: 'WhatsApp',
-      reviews: 'Les avis sur Google',
-      legal: 'Manucure russe · Pédicure · Nail care',
-      privacy: 'Confidentialité'
+      privacy: 'Confidentialité',
+      illustrative: 'Photographies d’illustration.'
     },
     welcome: {
-      title: 'Bienvenue chez MIEL.',
-      text: 'Une question avant votre première visite ? Notre équipe vous aide à choisir le soin qui vous convient.',
-      cta: 'Échanger avec le studio',
+      title: 'Bienvenue chez Maison Minaé.',
+      text: 'Une question avant votre première visite ? Nous vous aidons à choisir le soin qui vous correspond.',
+      call: 'Appeler la Maison',
+      message: 'Écrire sur Instagram',
       close: 'Fermer'
     },
-    sticky: 'Réserver un soin',
-    duration: 'Durée',
-    price: 'Prix',
-    bookItem: 'Réserver',
-    bookItemLabel: (name) => `Réserver : ${name}`
-  },
-
-  trust: [
-    { icon: 'sparkles', title: 'La précision du geste', text: 'La technique russe, notre signature.' },
-    { icon: 'heart', title: 'Un soin sur mesure', text: 'Forme, longueur et finition au choix.' },
-    { icon: 'pin', title: 'Une adresse parisienne', text: '79 boulevard de Courcelles, Paris 8e.' },
-    { icon: 'star', title: '5,0 / 5 sur Google', text: '23 avis · Les lire', link: 'google' }
-  ],
-
-  reviews: {
-    eyebrow: 'Ce qu’elles en disent',
-    title: 'Les avis de nos clientes.',
-    link: 'Tous les avis sur Google',
-    stars: '5 étoiles sur 5',
-    source: 'Extrait d’un avis Google · décembre 2026',
-    meta: '5,0 / 5 · 23 avis Google · Note relevée le 3 décembre 2026.'
+    sticky: 'Réserver',
+    priceLabel: 'Tarif',
+    discover: 'Découvrir',
+    illustrative: 'Visuel d’illustration'
   },
 
   faq: {
     eyebrow: 'Avant votre visite',
     title: 'Vos questions, nos réponses.',
     items: [
-      {
-        q: 'Qu’est-ce que la manucure russe ?',
-        a: 'Une préparation minutieuse de l’ongle et du contour de la cuticule, pour un résultat net et soigné. Chez MIEL, elle fait partie de chaque manucure, du vernis classique à l’extension en gel.'
-      },
-      {
-        q: 'Quel soin choisir pour mes ongles ?',
-        a: 'Pour des ongles naturels soignés, la manucure russe avec ou sans vernis classique. Pour une couleur qui dure, le semi-permanent. Pour renforcer l’ongle, le gainage en gel ; pour gagner en longueur, l’extension. Un doute ? Écrivez-nous, nous vous orientons.'
-      },
-      {
-        q: 'Comment prendre rendez-vous ?',
-        a: 'En ligne sur Planity, où chaque prestation est indiquée avec sa durée et son prix. Vous pouvez aussi nous écrire sur WhatsApp ou nous appeler au +33 6 73 29 53 07.'
-      },
-      {
-        q: 'J’ai déjà une pose. Que dois-je réserver ?',
-        a: 'Ajoutez la dépose correspondant à la matière en place (semi-permanent, gel, capsules ou résine), ou choisissez un remplissage si vous gardez votre pose en gel. Envoyez-nous une photo en cas de doute.'
-      }
+      ['Comment prendre rendez-vous ?', 'Par téléphone au 05 37 56 50 88 ou par message privé sur Instagram (@maisonminae.ma). Vous pouvez aussi préparer votre demande en ligne, depuis la page Réservation.'],
+      ['Où se trouve Maison Minaé ?', 'Magasin n°11, Bâtiment B, à l’angle des rues Al Hodal et Ananas, à Hay Riad, Rabat.'],
+      ['Quels sont vos horaires ?', 'La Maison est ouverte 7 jours sur 7, de 9h30 à 19h30.'],
+      ['Quels types de prestations proposez-vous ?', 'Coiffure et soins capillaires, Head Spa, onglerie (manucure et pédicure), soins du visage et diagnostic beauté : analyse de peau et analyse du cuir chevelu.'],
+      ['Proposez-vous des soins personnalisés ?', 'Oui. Pour tout soin capillaire, un diagnostic personnalisé avec analyse du cuir chevelu vous est offert. Pour la peau, notre Skin Analyzer évalue hydratation, pores, rides, pigmentation, sébum et imperfections afin d’orienter le choix du soin.']
     ],
-    cta: 'Une question ? Écrivez-nous'
+    cta: 'Une autre question ? Écrivez-nous'
   },
 
   bookBand: {
     eyebrow: 'Un moment pour vous',
-    title: 'Offrez à vos mains ce moment.',
-    text: 'Choisissez votre soin et votre créneau en ligne, sur Planity.',
-    cta: 'Prendre rendez-vous'
-  },
-
-  menu: {
-    lead: 'La carte des soins, telle qu’elle est proposée à la réservation.',
-    expand: 'Afficher ou masquer'
+    title: 'Offrez-vous un moment pour vous.',
+    text: 'Découvrez l’expérience Maison Minaé et choisissez le soin qui vous correspond.',
+    cta: 'Prendre rendez-vous',
+    secondary: 'Nous contacter'
   },
 
   home: {
     hero: {
-      eyebrow: 'Studio de soin des ongles · Paris 8e',
-      title: 'MIEL Paris',
-      script: 'L’art du soin des ongles',
-      text: 'Le geste précis de la manucure russe, le calme d’un moment rien qu’à vous.',
-      cta: 'Découvrir les soins',
-      corner: '79 boulevard de Courcelles · Paris 8e'
+      eyebrow: 'Maison de beauté · Rabat',
+      titleA: 'L’art de révéler',
+      titleB: 'votre beauté.',
+      text: 'Découvrez un univers où soins personnalisés, expertise et bien-être se rencontrent.',
+      cta: 'Réserver un rendez-vous',
+      secondary: 'Découvrir nos prestations',
+      corner: 'Hay Riad · Rabat'
     },
+    maison: {
+      eyebrow: 'L’univers Minaé',
+      title: 'Une maison dédiée à votre beauté.',
+      paragraphs: [
+        'Au cœur de Hay Riad, Maison Minaé réunit sous un même toit vos cheveux, vos mains et votre peau, autour d’une idée simple : comprendre avant de prendre soin.',
+        'Diagnostic, gammes professionnelles choisies avec exigence, rituels de détente : chaque rendez-vous est pensé pour vous.'
+      ],
+      cta: 'Découvrir la Maison',
+      tagline: 'Notre expertise au service de votre beauté'
+    },
+    universes: { eyebrow: 'Nos expertises', title: 'Des soins pensés pour vous.', link: 'Toutes les prestations' },
+    signature: { eyebrow: 'Signature', title: 'Un instant pour soi.', text: 'Découvrez un rituel dédié au cuir chevelu, associant gestes experts, soins ciblés et relaxation.', cta: 'Découvrir le Head Spa', quote: 'Des soins pour vos cheveux. Du repos pour votre esprit.' },
+    haircare: {
+      eyebrow: 'Soins capillaires professionnels',
+      title: 'The art of beautiful hair.',
+      text: 'Chaque chevelure a ses particularités. La Maison a sélectionné cinq gammes ORIBE selon les besoins du cheveu, et propose le rituel de réparation Tokio Inkarami.',
+      needs: ['Réparation', 'Brillance', 'Renforcement', 'Protection de la couleur', 'Équilibre du cuir chevelu'],
+      note: 'Les gammes ORIBE sont disponibles en soin à la Maison et à la vente sur place.',
+      cta: 'Découvrir nos rituels capillaires'
+    },
+    diagnosis: {
+      eyebrow: 'Diagnostic beauté',
+      title: 'Chaque beauté est unique.',
+      points: [
+        ['Comprendre vos besoins', 'L’analyse précède le soin, pour la peau comme pour le cuir chevelu.'],
+        ['Analyser votre peau', 'Le Skin Analyzer évalue hydratation, pores, rides, pigmentation, sébum et imperfections.'],
+        ['Analyser votre cuir chevelu', 'Un diagnostic personnalisé, offert pour tout soin capillaire.'],
+        ['Choisir le bon soin', 'Des soins ciblés, adaptés aux besoins réels de votre peau et de vos cheveux.']
+      ],
+      cta: 'Découvrir notre expertise'
+    },
+    experience: { eyebrow: 'La Maison', title: 'Une parenthèse de sérénité.', text: 'Lumière douce, matières chaudes, gestes attentifs : un lieu pensé pour que le soin commence dès votre arrivée.', cta: 'Voir la galerie' }
+  },
+
+  maison: {
+    hero: { eyebrow: 'La Maison', title: 'Beauté et bien-être, sous un même toit.' },
     intro: {
       eyebrow: 'Notre approche',
-      title: 'Le geste juste. Une beauté sans effort.',
-      text: 'Boulevard de Courcelles, MIEL prend soin de vos ongles avec la rigueur de la manucure russe : des cuticules travaillées au millimètre, une forme dessinée pour vos mains, une finition choisie avec vous.',
-      cta: 'Découvrir le studio'
+      title: 'Notre expertise au service de votre beauté.',
+      paragraphs: [
+        'Maison Minaé est une maison de beauté et de bien-être installée à Hay Riad, à Rabat. Coiffure et soins capillaires, Head Spa, onglerie, soins du visage et diagnostic beauté s’y rencontrent.',
+        'Une conviction guide chaque rendez-vous : une belle peau, comme une belle chevelure, commence par une bonne compréhension de ses besoins.'
+      ]
     },
-    cards: {
-      eyebrow: 'Les soins',
-      title: 'Un soin pour chaque envie.',
-      link: 'Voir la carte & les tarifs',
+    pillars: {
+      eyebrow: 'Ce qui nous guide',
+      title: 'Trois attentions.',
       items: [
-        { image: 'nailsNude', title: 'La manucure russe', text: 'Préparation minutieuse de l’ongle et des cuticules, puis la finition de votre choix.', cta: 'Les manucures', hash: '#master-miel' },
-        { image: 'pedicure', title: 'La pédicure', text: 'Un soin complet des pieds, confortablement installée dans notre espace dédié.', cta: 'Les pédicures', hash: '#pedicure' },
-        { image: 'nailsPink', title: 'Gel & extensions', text: 'Renforcer l’ongle naturel ou gagner en longueur, avec une architecture sur mesure.', cta: 'Choisir ma finition', hash: '#master-miel' }
+        ['Comprendre', 'Analyse de peau au Skin Analyzer, diagnostic du cuir chevelu pour tout soin capillaire.'],
+        ['Choisir', 'Des marques professionnelles sélectionnées : ORIBE, Tokio Inkarami, Esthemax.'],
+        ['Prendre le temps', 'Un lieu ouvert 7 jours sur 7, pour s’accorder une parenthèse quand vous le souhaitez.']
       ]
     },
-    split: {
-      eyebrow: 'Le studio · Paris 8e',
-      title: 'Une pause, au cœur de Paris.',
-      paragraphs: [
-        'Lumière douce, matières naturelles, quelques fauteuils seulement : le studio a été pensé comme un salon privé, où le soin commence dès la porte franchie.',
-        'Prenez le temps de choisir votre teinte. Pour le reste, laissez-vous porter.'
-      ],
-      cta: 'Entrer dans le studio'
+    visit: { eyebrow: 'Nous rendre visite', title: 'Hay Riad, Rabat.' }
+  },
+
+  prestations: {
+    hero: { eyebrow: 'Nos prestations', title: 'Cinq univers, une même attention.', text: 'Chaque prestation commence par l’écoute de vos besoins. Les tarifs vous sont communiqués sur demande.' },
+    link: 'Voir l’univers'
+  },
+
+  service: {
+    servicesEyebrow: 'Les prestations',
+    servicesTitle: 'À la Maison.',
+    experienceEyebrow: 'L’expérience',
+    experienceTitle: 'Comment se déroule votre soin.',
+    galleryEyebrow: 'En images',
+    brandsEyebrow: 'Les marques',
+    brandsTitle: 'Utilisées à la Maison.',
+    analysesEyebrow: 'Ce que nous analysons',
+    faqTitle: 'Questions fréquentes.',
+    relatedEyebrow: 'À découvrir aussi',
+    bookThis: 'Demander un rendez-vous'
+  },
+
+  marques: {
+    hero: { eyebrow: 'Nos marques', title: 'Des marques choisies avec exigence.', text: 'Les marques ci-dessous sont utilisées pour les soins réalisés à la Maison. Les gammes ORIBE sont également disponibles à la vente sur place. Aucune vente en ligne.' },
+    disclaimer: 'Les noms ORIBE, Tokio Inkarami, Esthemax et Hydrojelly sont des marques de leurs propriétaires respectifs.',
+    cta: 'Découvrir nos soins capillaires'
+  },
+
+  galerie: {
+    hero: { eyebrow: 'Galerie', title: 'L’univers Maison Minaé.' },
+    filtersLabel: 'Filtrer la galerie',
+    filters: { all: 'Tout', coiffure: 'Coiffure', ongles: 'Ongles', 'head-spa': 'Head Spa', soins: 'Soins', maison: 'La Maison' },
+    note: 'Visuels d’illustration : la galerie accueillera les photographies de la Maison.',
+    open: 'Agrandir',
+    lightbox: { close: 'Fermer', prev: 'Image précédente', next: 'Image suivante', counter: (i, n) => `${i} / ${n}` },
+    instagram: 'Suivre la Maison sur Instagram'
+  },
+
+  tarifs: {
+    hero: { eyebrow: 'Tarifs', title: 'La carte de la Maison.', text: 'Les tarifs et durées sont communiqués sur demande, par téléphone ou par message. La carte détaillée est également présentée dans la story « La Carte » sur Instagram.' },
+    filtersLabel: 'Afficher un univers',
+    all: 'Tous les univers',
+    book: 'Réserver'
+  },
+
+  reservation: {
+    hero: { eyebrow: 'Réservation', title: 'Choisissez votre moment.', text: 'La Maison prend vos rendez-vous par téléphone et par message privé sur Instagram.' },
+    channels: {
+      phoneTitle: 'Par téléphone',
+      phoneText: '7 jours sur 7, de 9h30 à 19h30.',
+      messageTitle: 'Par message privé',
+      messageText: 'Écrivez-nous sur Instagram, @maisonminae.ma.'
     },
-    gallery: {
-      eyebrow: 'Nos réalisations',
-      title: 'Le travail, au naturel.',
-      link: 'Suivre MIEL sur Instagram'
+    form: {
+      eyebrow: 'Préparer votre demande',
+      title: 'Votre demande, en quelques étapes.',
+      intro: 'Préparez votre demande ici, puis envoyez-la à la Maison par message ou lisez-la par téléphone. Le créneau indiqué est une préférence : votre rendez-vous n’est confirmé qu’après la réponse de la Maison.',
+      steps: ['Univers', 'Prestation', 'Date & heure', 'Coordonnées', 'Récapitulatif'],
+      stepOf: (i, n) => `Étape ${i} sur ${n}`,
+      categoryLegend: 'Quel univers vous intéresse ?',
+      serviceLegend: 'Quelle prestation ?',
+      serviceAdvice: 'Je souhaite un conseil',
+      serviceAdviceText: 'Vous ne savez pas encore : la Maison vous oriente.',
+      dateLabel: 'Date souhaitée',
+      timeLabel: 'Heure souhaitée',
+      timeHint: 'Entre 9h30 et 19h30, 7 jours sur 7.',
+      nameLabel: 'Nom et prénom',
+      phoneLabel: 'Téléphone',
+      phoneHint: 'Pour que la Maison puisse vous rappeler.',
+      noteLabel: 'Précisions (facultatif)',
+      notePlaceholder: 'Longueur des cheveux, finition souhaitée, première visite…',
+      back: 'Retour',
+      next: 'Continuer',
+      review: 'Vérifier ma demande',
+      summaryTitle: 'Votre demande',
+      summary: { category: 'Univers', service: 'Prestation', when: 'Préférence', name: 'Nom', phone: 'Téléphone', note: 'Précisions' },
+      sendTitle: 'Envoyer à la Maison',
+      sendInstagram: 'Copier et écrire sur Instagram',
+      sendCall: 'Appeler la Maison',
+      sendEndpoint: 'Envoyer la demande',
+      copied: 'Demande copiée. Collez-la dans votre message Instagram.',
+      copyFailed: 'Copie impossible : sélectionnez le texte ci-dessus pour le copier.',
+      sent: 'Demande transmise. La Maison vous recontacte pour confirmer, ou proposer un autre créneau.',
+      sendError: 'L’envoi n’a pas abouti. Appelez la Maison ou écrivez-lui sur Instagram.',
+      disclaimer: 'Ceci est une demande de rendez-vous, pas une réservation confirmée.',
+      required: 'Merci de compléter ce champ.',
+      invalidPhone: 'Indiquez un numéro de téléphone valide.',
+      invalidTime: 'Choisissez une heure entre 9h30 et 19h30.',
+      pastDate: 'Choisissez une date à partir d’aujourd’hui.',
+      messageIntro: 'Bonjour Maison Minaé, je souhaite prendre rendez-vous.',
+      noJs: 'Pour préparer votre demande en ligne, activez JavaScript. Vous pouvez aussi appeler la Maison au 05 37 56 50 88.'
     }
   },
 
-  services: {
-    intro: {
-      eyebrow: 'Le savoir-faire MIEL',
-      title: 'Le détail fait la différence.',
-      text: 'Chaque manucure associe mise en forme de l’ongle et soin précis des cuticules. Vernis classique, semi-permanent, gainage ou extension : la finition suit votre envie.',
-      chips: [
-        { label: 'Master MIEL', hash: '#master-miel' },
-        { label: 'Master Arezou', hash: '#master-arezou' },
-        { label: 'Pédicure', hash: '#pedicure' }
-      ]
-    },
-    gallery: {
-      eyebrow: 'Nos réalisations',
-      title: 'La précision, en images.',
-      link: 'Voir Instagram'
-    }
-  },
-
-  studio: {
-    split: {
-      eyebrow: 'Bienvenue chez MIEL',
-      title: 'Prendre le temps, enfin.',
-      paragraphs: [
-        'MIEL est un studio dédié au soin des ongles, au 79 boulevard de Courcelles. On y vient pour la précision du geste, on y revient pour la parenthèse qu’il offre.',
-        'Postes de manucure baignés de lumière, espace pédicure à part : tout invite à s’installer.'
-      ],
-      list: ['La manucure russe, notre signature', 'Un espace dédié à la pédicure', 'Le Rituel miel, selon votre prestation']
-    },
-    gallery: {
-      eyebrow: 'Le studio en images',
-      title: 'Un lieu à vivre.'
-    },
-    visit: {
-      eyebrow: 'Nous rendre visite',
-      title: 'Votre adresse MIEL.',
-      text: 'Les créneaux disponibles sont consultables sur Planity. Une question avant votre visite ? L’équipe vous répond.',
-      map: 'Voir sur Google Maps',
-      write: 'Nous écrire'
-    }
-  },
-
-  shop: {
-    split: {
-      eyebrow: 'À découvrir au studio',
-      title: 'Une teinte, une signature.',
-      paragraphs: [
-        'Nude discret, teinte profonde ou reflet nacré : choisir sa couleur fait partie du soin.',
-        'Notre sélection de teintes se découvre au studio. L’équipe vous conseille une finition adaptée à vos envies et à la prestation réservée.',
-        'Pour savoir quels produits sont disponibles, contactez-nous.'
-      ],
-      cta: 'Échanger avec MIEL'
-    },
-    gallery: {
-      eyebrow: 'Les teintes portées',
-      title: 'Trouvez votre inspiration.',
-      captions: ['Les teintes profondes', 'Les nacrés lumineux', 'Les roses poudrés', 'Les nudes délicats'],
-      cta: 'Réserver votre soin'
-    }
-  },
-
-  booking: {
-    intro: {
-      eyebrow: 'Votre prochaine visite',
-      title: 'Choisissez votre moment.',
-      text: 'Durée et prix sont indiqués pour chaque prestation. Si vous portez déjà une pose, pensez à ajouter la dépose ou le remplissage adapté.',
-      cta: 'Réserver directement sur Planity'
-    }
+  contact: {
+    hero: { eyebrow: 'Contact', title: 'Venir à la Maison.' },
+    map: 'Ouvrir dans Google Maps',
+    write: 'Écrire sur Instagram'
   },
 
   privacy: {
     title: 'Politique de confidentialité',
-    updated: 'Dernière mise à jour : 3 décembre 2026',
+    updated: 'Dernière mise à jour : 7 décembre 2026',
     sections: [
-      { h: 'Qui sommes-nous', p: 'MIEL Paris (mielparis.fr) traite les données nécessaires à la prise de rendez-vous et à la réponse à vos messages.' },
-      { h: 'Responsable du traitement', p: 'MIEL — 79 boulevard de Courcelles, 75008 Paris — {email}.' },
-      { h: 'Données concernées', p: 'Identité et coordonnées que vous nous transmettez via Planity, WhatsApp, téléphone ou e-mail, ainsi que le contenu de vos messages.' },
-      { h: 'Finalités', p: 'Gestion des rendez-vous et relation client.' },
-      { h: 'Cookies', p: 'Ce site ne dépose aucun cookie de mesure d’audience ni de publicité. Seule la fermeture du message d’accueil est mémorisée, dans le stockage local de votre navigateur.' },
-      { h: 'Vos droits', p: 'Accès, rectification, effacement, limitation, opposition et portabilité : écrivez-nous à {email}. Vous pouvez aussi saisir la CNIL.' }
+      ['Responsable du traitement', 'Maison Minaé — Magasin n°11, Bâtiment B, angle des rues Al Hodal et Ananas, Hay Riad, Rabat. Téléphone : 05 37 56 50 88.'],
+      ['Données concernées', 'Les informations que vous nous communiquez pour prendre rendez-vous (nom, téléphone, prestation souhaitée, précisions), par téléphone ou par message privé sur Instagram.'],
+      ['Formulaire de demande', 'Le formulaire de la page Réservation n’enregistre rien sur nos serveurs : il prépare un message que vous choisissez d’envoyer vous-même par Instagram ou de lire par téléphone.'],
+      ['Finalité', 'Organiser vos rendez-vous et répondre à vos questions.'],
+      ['Cookies', 'Ce site ne dépose aucun cookie de mesure d’audience ni de publicité. Seule la fermeture du message d’accueil est mémorisée, dans le stockage local de votre navigateur.'],
+      ['Vos droits', 'Vous pouvez demander l’accès, la rectification ou la suppression de vos données en contactant la Maison par téléphone, conformément à la loi n° 09-08 relative à la protection des personnes physiques à l’égard du traitement des données à caractère personnel.']
     ]
   },
 
-  notFound: {
-    eyebrow: 'Erreur 404',
-    title: 'Cette page s’est éclipsée.',
-    text: 'Le lien est peut-être ancien, ou la page a changé d’adresse.',
-    home: 'Retour à l’accueil',
-    services: 'Voir les soins'
-  }
+  notFound: { eyebrow: 'Erreur 404', title: 'Cette page s’est éclipsée.', text: 'Le lien est peut-être ancien, ou la page a changé d’adresse.', home: 'Retour à l’accueil', services: 'Voir les prestations' }
 };

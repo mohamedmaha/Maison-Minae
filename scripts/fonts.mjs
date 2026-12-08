@@ -1,28 +1,34 @@
-// Self-hosted web fonts. On the first build this downloads the WOFF2 files from
-// Fontshare (Satoshi, ITF Free Font License) and Google Fonts (Petrona and Dancing
-// Script, SIL Open Font License) into src/assets/fonts/ and writes fonts.css with
-// local @font-face rules. Later builds reuse those files and need no network.
-// Delete src/assets/fonts/ to fetch again (for example after changing FAMILIES).
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+// Self-hosted web fonts. On the first build this downloads the WOFF2 files from Google Fonts
+// (Cormorant Garamond and Manrope, both SIL Open Font License) into src/assets/fonts/ and
+// writes fonts.css (local @font-face rules) and fonts.json (a manifest used for preloads).
+// Later builds reuse those files and need no network. Delete src/assets/fonts/ to re-fetch,
+// for example after changing SOURCES.
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const dir = 'src/assets/fonts';
 const cssFile = join(dir, 'fonts.css');
+const manifestFile = join(dir, 'fonts.json');
 
 // Google returns WOFF2 with per-subset unicode-range only to modern browsers.
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 
 const SOURCES = [
-  { name: 'fontshare', url: 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap' },
-  { name: 'google', url: 'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Petrona:wght@400&display=swap' }
+  {
+    name: 'google',
+    url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap'
+  }
 ];
 
-// Subsets the site's French and English text can need. (None of the three families
-// ships Cyrillic, so Russian text uses the fallback fonts in --font-* either way.)
+// French and English need Latin + Latin Extended only.
 const KEEP_SUBSETS = new Set(['latin', 'latin-ext']);
 
-// Fonts worth preloading: used above the fold on every page.
-export const PRELOAD = ['satoshi-400-latin.woff2', 'petrona-400-latin.woff2', 'dancing-script-700-latin.woff2'];
+// Faces used above the fold on every page: preloaded.
+const PRELOAD = [
+  ['Manrope', '400', 'normal', 'latin'],
+  ['Cormorant Garamond', '500', 'normal', 'latin'],
+  ['Cormorant Garamond', '500', 'italic', 'latin']
+];
 
 const exists = (f) =>
   stat(f).then(
@@ -46,48 +52,58 @@ async function get(url, as = 'text', attempt = 1) {
 /** Parse @font-face blocks (with the subset comment Google puts before each). */
 function parseFaces(css) {
   const faces = [];
-  const re = /(?:\/\*\s*([\w-]+)\s*\*\/\s*)?@font-face\s*{([^}]+)}/g;
-  for (const [, comment, body] of css.matchAll(re)) {
+  for (const [, comment, body] of css.matchAll(/(?:\/\*\s*([\w-]+)\s*\*\/\s*)?@font-face\s*{([^}]+)}/g)) {
     const prop = (name) => body.match(new RegExp(`${name}\\s*:\\s*([^;]+);`))?.[1].trim();
-    const woff2 = body.match(/url\(['"]?([^'")]+\.woff2[^'")]*)['"]?\)\s*format\(['"]woff2['"]\)/)?.[1] ?? body.match(/url\(['"]?([^'")]+)['"]?\)/)?.[1];
+    const url = body.match(/url\(['"]?([^'")]+)['"]?\)\s*format\(['"]woff2['"]\)/)?.[1] ?? body.match(/url\(['"]?([^'")]+)['"]?\)/)?.[1];
     faces.push({
       family: prop('font-family').replace(/['"]/g, ''),
       weight: prop('font-weight'),
       style: prop('font-style') || 'normal',
       unicodeRange: prop('unicode-range'),
-      subset: comment && comment.toLowerCase() !== 'satoshi' ? comment : 'latin',
-      url: woff2.startsWith('//') ? 'https:' + woff2 : woff2
+      subset: comment || 'latin',
+      url: url.startsWith('//') ? 'https:' + url : url
     });
   }
   return faces;
 }
 
 async function allFilesPresent() {
-  if (!(await exists(cssFile))) return false;
-  const css = await readFile(cssFile, 'utf8');
-  const files = [...css.matchAll(/url\(\/assets\/fonts\/([^)]+)\)/g)].map((m) => m[1]);
-  if (!files.length) return false;
-  for (const f of files) if (!(await exists(join(dir, f)))) return false;
-  return true;
+  if (!(await exists(cssFile)) || !(await exists(manifestFile))) return false;
+  const manifest = JSON.parse(await readFile(manifestFile, 'utf8'));
+  for (const f of new Set(manifest.map((m) => m.file))) if (!(await exists(join(dir, f)))) return false;
+  return manifest.length > 0;
 }
 
 export async function ensureFonts() {
   if (await allFilesPresent()) return false;
+  await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
   console.log(`Downloading web fonts into ${dir}/ …`);
 
+  const fileByUrl = new Map();
+  const urlByBase = new Map();
+  const manifest = [];
   const rules = [];
+
   for (const source of SOURCES) {
     const faces = parseFaces(await get(source.url)).filter((f) => KEEP_SUBSETS.has(f.subset));
     if (!faces.length) throw new Error(`No @font-face rules found at ${source.url}`);
     for (const face of faces) {
-      const name = `${slug(face.family)}-${face.weight}${face.style === 'italic' ? '-italic' : ''}-${face.subset}.woff2`;
-      const data = await get(face.url, 'buffer');
-      if (data.subarray(0, 4).toString() !== 'wOF2') throw new Error(`${face.url} is not a WOFF2 file`);
-      await writeFile(join(dir, name + '.part'), data);
-      await rename(join(dir, name + '.part'), join(dir, name));
+      // Variable fonts: Google serves the same file for every weight of a style/subset.
+      let file = fileByUrl.get(face.url);
+      if (!file) {
+        const base = `${slug(face.family)}${face.style === 'italic' ? '-italic' : ''}-${face.subset}`;
+        file = urlByBase.has(base) ? `${base}-${face.weight}.woff2` : `${base}.woff2`;
+        urlByBase.set(base, face.url);
+        const data = await get(face.url, 'buffer');
+        if (data.subarray(0, 4).toString() !== 'wOF2') throw new Error(`${face.url} is not a WOFF2 file`);
+        await writeFile(join(dir, file + '.part'), data);
+        await rename(join(dir, file + '.part'), join(dir, file));
+        fileByUrl.set(face.url, file);
+      }
+      manifest.push({ family: face.family, weight: face.weight, style: face.style, subset: face.subset, file });
       rules.push(
-        `/* ${face.family} ${face.weight} ${face.subset} (${source.name}) */\n@font-face {\n  font-family: '${face.family}';\n  font-style: ${face.style};\n  font-weight: ${face.weight};\n  font-display: swap;\n  src: url(/assets/fonts/${name}) format('woff2');${
+        `/* ${face.family} ${face.style} ${face.weight} ${face.subset} */\n@font-face {\n  font-family: '${face.family}';\n  font-style: ${face.style};\n  font-weight: ${face.weight};\n  font-display: swap;\n  src: url(/assets/fonts/${file}) format('woff2');${
           face.unicodeRange ? `\n  unicode-range: ${face.unicodeRange};` : ''
         }\n}`
       );
@@ -96,8 +112,19 @@ export async function ensureFonts() {
 
   await writeFile(
     cssFile,
-    `/* Generated by scripts/fonts.mjs — self-hosted copies of Satoshi (Fontshare, ITF Free Font License),\n   Petrona and Dancing Script (Google Fonts, SIL Open Font License). Do not edit by hand. */\n\n${rules.join('\n\n')}\n`
+    `/* Generated by scripts/fonts.mjs — self-hosted Cormorant Garamond and Manrope\n   (Google Fonts, SIL Open Font License). Do not edit by hand. */\n\n${rules.join('\n\n')}\n`
   );
-  console.log(`  ${rules.length} font files saved.`);
+  await writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
+  console.log(`  ${fileByUrl.size} font files saved for ${manifest.length} faces.`);
   return true;
+}
+
+/** File names to preload, resolved from the manifest. */
+export async function preloadFiles() {
+  const manifest = JSON.parse(await readFile(manifestFile, 'utf8'));
+  return [
+    ...new Set(
+      PRELOAD.map(([family, weight, style, subset]) => manifest.find((m) => m.family === family && m.weight === weight && m.style === style && m.subset === subset)?.file).filter(Boolean)
+    )
+  ];
 }

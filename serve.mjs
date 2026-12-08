@@ -59,5 +59,5 @@ createServer(async (req, res) => {
   });
   res.end(body);
 }).listen(port, () => {
-  console.log(`MIEL Paris dev server: http://localhost:${port}/`);
+  console.log(`Maison Minaé dev server: http://localhost:${port}/`);
 });

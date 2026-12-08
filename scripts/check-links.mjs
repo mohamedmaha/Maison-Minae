@@ -5,6 +5,8 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
 const root = 'dist';
+// Previous-site references that must never reach the public Maison Minaé pages.
+const LEGACY = [/\bmiel\b/i, /mielparis/i, /Courcelles/i, /\+33|33673295307|6 73 29 53 07/, /planity/i, /€/, /\bParis\b/, /75008/, /Allie Goodbun|Hoora Kahi|Samar Jalali/, /Satoshi|Petrona|Dancing Script/, /NailSalon/];
 const problems = [];
 
 async function walk(dir) {
@@ -44,19 +46,32 @@ for (const [file, src] of html) {
   const page = toUrlPath(file);
   const where = relative(root, file);
 
-  if (!/<html lang="(fr|en|ru)">/.test(src)) problems.push(`${where}: missing lang`);
+  // Redirect stubs for old addresses: only check that the target exists.
+  const refresh = src.match(/http-equiv="refresh" content="0; url=([^"]+)"/);
+  if (refresh) {
+    if (!(await exists(refresh[1]))) problems.push(`${where}: redirect to missing ${refresh[1]}`);
+    continue;
+  }
+
+  if (!/<html lang="(fr|en)">/.test(src)) problems.push(`${where}: missing lang`);
   const h1 = (src.match(/<h1[\s>]/g) || []).length;
   if (h1 !== 1) problems.push(`${where}: ${h1} <h1> elements`);
   for (const m of src.matchAll(/<img\b[^>]*>/g)) if (!/\salt="[^"]+"/.test(m[0])) problems.push(`${where}: <img> without alt`);
+  // Visible text only (attributes such as a form field's placeholder are fine).
+  const text = src.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
   for (const word of ['lorem', 'ipsum', 'TODO', 'FIXME', 'placeholder', 'undefined', 'NaN', '[object']) {
-    const body = src.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
-    if (body.includes(word)) problems.push(`${where}: contains "${word}"`);
+    if (text.includes(word)) problems.push(`${where}: contains "${word}"`);
   }
+  // Legacy-brand audit: nothing from the previous MIEL Paris site may reach the public pages.
+  for (const re of LEGACY) if (re.test(src)) problems.push(`${where}: legacy reference ${re}`);
+  const ids = [...src.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+  if (dup.length) problems.push(`${where}: duplicate id(s) ${[...new Set(dup)].join(', ')}`);
   for (const m of src.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) if (!/rel="[^"]*noopener/.test(m[0])) problems.push(`${where}: target=_blank without noopener`);
 
   // Every local image referenced by src, srcset or imagesrcset must exist in dist/.
   const imageRefs = new Set();
-  for (const m of src.matchAll(/\s(?:src|srcset|imagesrcset)="([^"]+)"/g))
+  for (const m of src.matchAll(/\s(?:src|srcset|imagesrcset|data-full)="([^"]+)"/g))
     for (const part of m[1].split(',')) {
       const url = part.trim().split(/\s+/)[0];
       if (url.startsWith('/images/')) imageRefs.add(url);
@@ -92,6 +107,11 @@ const css = await readFile(join(root, 'assets/css/main.css'), 'utf8');
 const cssUrls = [...css.matchAll(/url\(['"]?(\/[^'")]+)['"]?\)/g)].map((m) => m[1]);
 for (const url of cssUrls) if (!(await exists(url))) problems.push(`main.css: missing ${url}`);
 if (/@import|url\(['"]?(https?:)?\/\//.test(css)) problems.push('main.css: still loads remote files (@import or absolute url())');
+const js = await readFile(join(root, 'assets/js/main.js'), 'utf8');
+for (const re of LEGACY) {
+  if (re.test(css)) problems.push(`main.css: legacy reference ${re}`);
+  if (re.test(js)) problems.push(`main.js: legacy reference ${re}`);
+}
 
 console.log(`Checked ${files.length} pages, ${links} links, ${cssUrls.length} stylesheet URLs.`);
 if (problems.length) {

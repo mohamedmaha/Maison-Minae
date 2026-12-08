@@ -1,16 +1,18 @@
 {
-  "name": "miel-paris-site",
+  "name": "maison-minae-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Static, multilingual rebuild of the MIEL Paris nail studio website.",
+  "description": "Maison Minaé — beauty and wellbeing house in Hay Riad, Rabat. Static, bilingual (FR/EN) site.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs && node serve.mjs",
     "serve": "node serve.mjs",
-    "check": "node build.mjs && node scripts/check-links.mjs"
+    "check": "node build.mjs && node scripts/check-links.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "shots": "node scripts/screenshots.mjs --out docs/screenshots/latest --widths 1440,390"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }

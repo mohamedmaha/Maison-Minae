@@ -1,0 +1,128 @@
+[
+  {
+    "family": "Cormorant Garamond",
+    "weight": "400",
+    "style": "italic",
+    "subset": "latin-ext",
+    "file": "cormorant-garamond-italic-latin-ext.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "400",
+    "style": "italic",
+    "subset": "latin",
+    "file": "cormorant-garamond-italic-latin.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "500",
+    "style": "italic",
+    "subset": "latin-ext",
+    "file": "cormorant-garamond-italic-latin-ext.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "500",
+    "style": "italic",
+    "subset": "latin",
+    "file": "cormorant-garamond-italic-latin.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "400",
+    "style": "normal",
+    "subset": "latin-ext",
+    "file": "cormorant-garamond-latin-ext.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "400",
+    "style": "normal",
+    "subset": "latin",
+    "file": "cormorant-garamond-latin.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "500",
+    "style": "normal",
+    "subset": "latin-ext",
+    "file": "cormorant-garamond-latin-ext.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "500",
+    "style": "normal",
+    "subset": "latin",
+    "file": "cormorant-garamond-latin.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "600",
+    "style": "normal",
+    "subset": "latin-ext",
+    "file": "cormorant-garamond-latin-ext.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": "600",
+    "style": "normal",
+    "subset": "latin",
+    "file": "cormorant-garamond-latin.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "300",
+    "style": "normal",
+    "subset": "latin-ext",
+    "file": "manrope-latin-ext.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "300",
+    "style": "normal",
+    "subset": "latin",
+    "file": "manrope-latin.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "400",
+    "style": "normal",
+    "subset": "latin-ext",
+    "file": "manrope-latin-ext.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "400",
+    "style": "normal",
+    "subset": "latin",
+    "file": "manrope-latin.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "500",
+    "style": "normal",
+    "subset": "latin-ext",
+    "file": "manrope-latin-ext.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "500",
+    "style": "normal",
+    "subset": "latin",
+    "file": "manrope-latin.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "600",
+    "style": "normal",
+    "subset": "latin-ext",
+    "file": "manrope-latin-ext.woff2"
+  },
+  {
+    "family": "Manrope",
+    "weight": "600",
+    "style": "normal",
+    "subset": "latin",
+    "file": "manrope-latin.woff2"
+  }
+]
