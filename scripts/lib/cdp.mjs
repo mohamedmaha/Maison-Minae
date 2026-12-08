@@ -21,6 +21,9 @@ const CANDIDATES = [
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Path of the first installed Chromium-based browser (BROWSER overrides), or undefined. */
+export const findBrowser = () => CANDIDATES.find((p) => existsSync(p));
+
 export async function launch() {
   const exe = CANDIDATES.find((p) => existsSync(p));
   if (!exe) throw new Error('No Chromium-based browser found. Set BROWSER=/path/to/chrome.');
@@ -28,7 +31,19 @@ export async function launch() {
   const port = 9300 + Math.floor(Math.random() * 600);
   const proc = spawn(
     exe,
-    ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--disable-extensions', '--mute-audio', 'about:blank'],
+    [
+      '--headless=new',
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${profile}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--hide-scrollbars',
+      '--disable-extensions',
+      '--mute-audio',
+      // Extra flags for CI containers, e.g. BROWSER_ARGS="--no-sandbox" on Ubuntu runners.
+      ...(process.env.BROWSER_ARGS || '').split(/\s+/).filter(Boolean),
+      'about:blank'
+    ],
     { stdio: 'ignore' }
   );
 
@@ -89,7 +104,13 @@ export async function launch() {
   return browser;
 }
 
-async function newPage(browser, { width = 1440, height = 900, mobile = width < 768, reducedMotion = false, initScript = '' } = {}) {
+/**
+ * Options: width, height, mobile, reducedMotion, initScript (runs before page scripts),
+ * javaScript (false = scripts disabled), timezoneId (device time zone), blockExternal
+ * (default true: every https:// request is blocked and listed in page.blocked; the site is
+ * self-hosted, so nothing may leave the local server during tests).
+ */
+async function newPage(browser, { width = 1440, height = 900, mobile = width < 768, reducedMotion = false, initScript = '', javaScript = true, timezoneId = '', blockExternal = true } = {}) {
   const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
   const s = (method, params) => browser.send(method, params, sessionId);
@@ -110,6 +131,18 @@ async function newPage(browser, { width = 1440, height = 900, mobile = width < 7
   if (mobile) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   if (reducedMotion) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   if (initScript) await s('Page.addScriptToEvaluateOnNewDocument', { source: initScript });
+  if (!javaScript) await s('Emulation.setScriptExecutionDisabled', { value: true });
+  if (timezoneId) await s('Emulation.setTimezoneOverride', { timezoneId });
+  if (blockExternal) await s('Network.setBlockedURLs', { urls: ['https://*', 'wss://*'] });
+
+  const blocked = [];
+  browser.on((msg) => {
+    if (msg.sessionId === sessionId && msg.method === 'Network.loadingFailed' && msg.params.blockedReason) blocked.push(msg.params.requestId);
+  });
+  const requestUrls = new Map();
+  browser.on((msg) => {
+    if (msg.sessionId === sessionId && msg.method === 'Network.requestWillBeSent') requestUrls.set(msg.params.requestId, msg.params.request.url);
+  });
 
   const requests = [];
   browser.on((msg) => {
@@ -140,6 +173,17 @@ async function newPage(browser, { width = 1440, height = 900, mobile = width < 7
   return {
     errors,
     requests,
+    /** URLs of requests the browser was not allowed to make (external hosts). */
+    get blocked() {
+      return blocked.map((id) => requestUrls.get(id) || id);
+    },
+    /** Every URL the page requested (including blocked ones). */
+    get requested() {
+      return [...requestUrls.values()];
+    },
+    sessionId,
+    /** Subscribe to a CDP event of this page; returns an unsubscribe function. */
+    on: (method, fn) => browser.on((msg) => msg.sessionId === sessionId && msg.method === method && fn(msg.params)),
     send: s,
     evaluate,
     async goto(url) {
@@ -179,9 +223,12 @@ async function newPage(browser, { width = 1440, height = 900, mobile = width < 7
       if (!box) throw new Error('Not found: ' + selector);
       for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
     },
-    async key(key, code = key) {
-      const keyCode = { Escape: 27, Enter: 13, Tab: 9, ArrowRight: 39, ArrowLeft: 37 }[key] || 0;
-      await s('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode });
+    async key(key, code = key === ' ' ? 'Space' : key) {
+      const keyCode = { Escape: 27, Enter: 13, Tab: 9, ArrowRight: 39, ArrowLeft: 37, ArrowDown: 40, ArrowUp: 38, ' ': 32 }[key] || 0;
+      // Enter and Space carry text so the browser fires the keypress that activates buttons
+      // and links (and implicit form submission), exactly like a real keyboard.
+      const text = { Enter: '\r', ' ': ' ' }[key];
+      await s('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode, ...(text ? { text, unmodifiedText: text } : {}) });
       await s('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode });
     },
     async type(text) {
@@ -199,6 +246,11 @@ async function newPage(browser, { width = 1440, height = 900, mobile = width < 7
         captureBeyondViewport: true,
         clip: { x: 0, y: 0, width, height: docH, scale }
       });
+      return Buffer.from(shot.data, 'base64');
+    },
+    /** Screenshot of the current viewport (used for failure evidence). */
+    async viewportShot() {
+      const shot = await s('Page.captureScreenshot', { format: 'jpeg', quality: 70 });
       return Buffer.from(shot.data, 'base64');
     },
     close: () => browser.send('Target.closeTarget', { targetId })

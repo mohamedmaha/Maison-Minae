@@ -71,7 +71,7 @@ for (const [file, src] of html) {
 
   // Every local image referenced by src, srcset or imagesrcset must exist in dist/.
   const imageRefs = new Set();
-  for (const m of src.matchAll(/\s(?:src|srcset|imagesrcset|data-full)="([^"]+)"/g))
+  for (const m of src.matchAll(/\s(?:src|srcset|imagesrcset|data-full|data-src|data-srcset)="([^"]+)"/g))
     for (const part of m[1].split(',')) {
       const url = part.trim().split(/\s+/)[0];
       if (url.startsWith('/images/')) imageRefs.add(url);

@@ -1,7 +1,21 @@
 import { site, locales, defaultLocale, localePath, fullAddress } from '../content/site.js';
 import { img, ogImage } from '../content/images.js';
 import { categories } from '../content/services.js';
-import { esc, icon, menuIcon, link, cta, logo, telHref } from './components.js';
+import { esc, icon, menuIcon, link, cta, logo, telHref, jsonForScript } from './components.js';
+
+// The only inline script. Its SHA-256 is allowed by the Content-Security-Policy (build.mjs),
+// so it must not change without rebuilding (the build recomputes the hash automatically).
+export const INLINE_SCRIPT = "document.documentElement.classList.add('js')";
+
+/**
+ * Defer an image until the menu that shows it is first opened: the <img> markup becomes an
+ * empty placeholder carrying its attributes, and main.js creates the image on demand.
+ * Saves five image requests on every desktop page view.
+ */
+function lazyImg(html) {
+  const attr = (name) => (html.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1] || '';
+  return `<span class="lazy-img" data-lazy-img data-src="${attr('src')}" data-srcset="${attr('srcset')}" data-sizes="${attr('sizes')}" data-alt="${attr('alt')}" data-width="${attr('width')}" data-height="${attr('height')}"></span>`;
+}
 
 const current = (isCurrent) => (isCurrent ? ' aria-current="page"' : '');
 const serviceRoutes = categories.map((c) => c.route);
@@ -14,8 +28,8 @@ function langSwitch(t, locale, route, dicts) {
     })
     .join('');
   return `<div class="lang" data-dropdown>
-    <button class="lang__toggle" type="button" aria-expanded="false" aria-controls="lang-menu" aria-label="${esc(t.ui.language)} : ${esc(t.name)}" data-dropdown-toggle>
-      ${icon('globe', { size: 14, stroke: 1.5 })}<span class="lang__current" aria-hidden="true">${t.label}</span>${icon('chevron', { size: 12, stroke: 1.8, className: 'dropdown-caret' })}
+    <button class="lang__toggle" type="button" aria-expanded="false" aria-controls="lang-menu" data-dropdown-toggle>
+      ${icon('globe', { size: 14, stroke: 1.5 })}<span class="lang__current">${t.label}</span><span class="visually-hidden"> — ${esc(t.ui.language)} : ${esc(t.name)}</span>${icon('chevron', { size: 12, stroke: 1.8, className: 'dropdown-caret' })}
     </button>
     <ul class="lang__menu dropdown-panel" id="lang-menu">${items}</ul>
   </div>`;
@@ -25,14 +39,14 @@ function servicesMenu(t, locale, route) {
   const cards = categories
     .map(
       (c) => `<li><a class="mega__card" href="${localePath(locale, c.route)}"${current(c.route === route)}>
-        <span class="mega__media">${img(c.images.card, locale, { ratio: '4:5', sizes: '180px', widths: [240, 480] })}</span>
+        <span class="mega__media">${lazyImg(img(c.images.card, locale, { ratio: '4:5', sizes: '180px', widths: [240, 480] }))}</span>
         <span class="mega__number">${c.number}</span><span class="mega__name">${esc(c[locale].name)}</span>
       </a></li>`
     )
     .join('');
   return `<li class="nav-item nav-item--menu" data-dropdown>
     <a href="${localePath(locale, 'prestations')}"${current(route === 'prestations' || serviceRoutes.includes(route))}>${esc(t.ui.nav.prestations)}</a>
-    <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-prestations" aria-label="${esc(t.ui.nav.prestations)}" data-dropdown-toggle>${icon('chevron', { size: 12, stroke: 1.8, className: 'dropdown-caret' })}</button>
+    <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-prestations" aria-label="${esc(t.ui.showServices)}" data-dropdown-toggle>${icon('chevron', { size: 12, stroke: 1.8, className: 'dropdown-caret' })}</button>
     <div class="mega dropdown-panel" id="mega-prestations">
       <div class="mega__inner frame">
         <ul class="mega__cards">${cards}</ul>
@@ -48,9 +62,10 @@ function servicesMenu(t, locale, route) {
 
 function header(t, locale, route, dicts) {
   const item = (key, label) => `<li class="nav-item"><a href="${localePath(locale, key)}"${current(key === route)}>${esc(label)}</a></li>`;
-  return `<div class="chrome" data-chrome>
+  // The whole top area (announcement + header bar) is the page's banner landmark.
+  return `<header class="chrome" data-chrome>
     <p class="announcement"><span>${esc(t.ui.announcement[0])}</span><span class="announcement__sep" aria-hidden="true">·</span><span>${esc(t.ui.announcement[1])}</span></p>
-    <header class="header">
+    <div class="header">
       <div class="header__inner frame">
         <button class="header__toggle" type="button" data-drawer-open aria-controls="drawer" aria-expanded="false" aria-label="${esc(t.ui.menuOpen)}">${menuIcon()}</button>
         <div class="header__logo">${logo(t, locale)}</div>
@@ -68,8 +83,8 @@ function header(t, locale, route, dicts) {
           ${cta(t, { href: localePath(locale, 'reservation'), label: t.ui.book, className: 'header__cta' })}
         </div>
       </div>
-    </header>
-  </div>`;
+    </div>
+  </header>`;
 }
 
 function drawer(t, locale, route, dicts) {
@@ -152,10 +167,10 @@ function footer(t, locale) {
 
 function bookingSticky(t, locale, route) {
   if (route === 'reservation') return '';
-  return `<div class="booking-sticky">
+  return `<aside class="booking-sticky" aria-label="${esc(t.ui.sticky)}">
     <a class="cta cta--primary booking-sticky__book" href="${localePath(locale, 'reservation')}"><span>${esc(t.ui.sticky)}</span></a>
     <a class="booking-sticky__call" href="${telHref()}" aria-label="${esc(t.ui.call)}">${icon('phone', { size: 18, stroke: 1.4 })}</a>
-  </div>`;
+  </aside>`;
 }
 
 function jsonLd(locale) {
@@ -176,7 +191,7 @@ function jsonLd(locale) {
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        dayOfWeek: site.hours.days.map((d) => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][d - 1]),
         opens: site.hours.opens,
         closes: site.hours.closes
       }
@@ -185,7 +200,7 @@ function jsonLd(locale) {
     sameAs: [site.links.instagram],
     ...(site.url ? { url: site.url + localePath(locale, 'home'), image: site.url + ogImage() } : {})
   };
-  return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+  return `<script type="application/ld+json">${jsonForScript(data)}</script>`;
 }
 
 /**
@@ -228,7 +243,8 @@ export function layout({ t, locale, route, metaKey, body, dicts, assets, preload
     ${assets.fonts.map((f) => `<link rel="preload" href="/assets/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')}
     ${preloads.map((p) => `<link rel="preload" as="image" type="image/webp" imagesrcset="${p.srcset}" imagesizes="${p.sizes}" fetchpriority="high">`).join('\n    ')}
     <link rel="stylesheet" href="/assets/css/main.css?v=${assets.css}">
-    <script>document.documentElement.classList.add('js')</script>
+    <script>${INLINE_SCRIPT}</script>
+    ${route === 'reservation' ? `<script src="/assets/js/booking-rules.js?v=${assets.rules}" defer></script>` : ''}
     <script src="/assets/js/main.js?v=${assets.js}" defer></script>
     ${structuredData ? jsonLd(locale) : ''}
   </head>

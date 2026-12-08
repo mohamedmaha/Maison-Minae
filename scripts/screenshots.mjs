@@ -1,9 +1,12 @@
-// Full-page screenshots of the running site at several viewport widths.
+// Full-page screenshots of the built site at several viewport widths.
 //   node scripts/screenshots.mjs --out docs/screenshots/after --pages /,/prestations/ --widths 1440,390
-// Requires the dev server (npm run serve) and a local Edge or Chrome.
+//   --base http://127.0.0.1:4321   use a running server instead of starting one for dist/
+//   --fold                         capture the first screen only
+// Needs a local Edge or Chrome (BROWSER=/path/to/chrome to choose one).
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { launch } from './lib/cdp.mjs';
+import { createStaticServer } from '../serve.mjs';
 
 const args = Object.fromEntries(
   process.argv
@@ -17,12 +20,17 @@ const args = Object.fromEntries(
     })
 );
 
-const base = args.base || 'http://localhost:4321';
+let server = null;
+let base = args.base;
+if (!base) {
+  server = createStaticServer({ root: process.env.OUT_DIR || 'dist', log: { error() {} } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${server.address().port}`;
+}
 const out = args.out || 'docs/screenshots/latest';
 const pages = (args.pages || '/').split(',');
-const HEIGHTS = { 1920: 1080, 1440: 900, 1280: 800, 1024: 768, 768: 1024, 430: 932, 390: 844, 375: 667, 320: 568 };
+const HEIGHTS = { 2560: 1440, 1920: 1080, 1536: 864, 1440: 900, 1280: 800, 1024: 768, 820: 1180, 768: 1024, 430: 932, 412: 915, 390: 844, 375: 667, 360: 800, 320: 568 };
 const widths = (args.widths || '1440,390').split(',').map(Number);
-
 
 await mkdir(out, { recursive: true });
 const browser = await launch();
@@ -56,4 +64,5 @@ try {
   }
 } finally {
   await browser.close();
+  server?.close();
 }

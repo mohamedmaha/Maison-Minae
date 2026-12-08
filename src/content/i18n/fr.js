@@ -1,5 +1,12 @@
 // Copy for the French site (default). Business facts come from src/content/site.js;
 // editorial lines are proposals pending the Maison's approval (see docs/MISSING_BUSINESS_INFORMATION.md).
+// Opening hours are never typed here: they come from site.hours through hoursText()/daysLong().
+import { site, hoursText, daysLong, timeLabel, bookingSlots } from '../site.js';
+
+const slots = bookingSlots();
+const first = timeLabel(slots[0], 'fr');
+const last = timeLabel(slots.at(-1), 'fr');
+
 export default {
   code: 'fr',
   label: 'FR',
@@ -8,7 +15,7 @@ export default {
 
   meta: {
     siteName: 'Maison Minaé',
-    home: { title: 'Maison Minaé – Maison de beauté à Hay Riad, Rabat', description: 'Coiffure et soins capillaires, Head Spa, onglerie, soins du visage et diagnostic beauté à Hay Riad, Rabat. Ouvert 7j/7, de 9h30 à 19h30.' },
+    home: { title: 'Maison Minaé – Maison de beauté à Hay Riad, Rabat', description: `Coiffure et soins capillaires, Head Spa, onglerie, soins du visage et diagnostic beauté à Hay Riad, Rabat. ${hoursText('fr')}.` },
     maison: { title: 'La Maison – Maison Minaé, Rabat', description: 'Maison Minaé, maison de beauté et de bien-être à Hay Riad, Rabat : son approche, ses univers de soin et son adresse.' },
     prestations: { title: 'Nos prestations – Maison Minaé, Rabat', description: 'Coiffure et soins capillaires, Head Spa, onglerie, soins du visage et diagnostic beauté chez Maison Minaé, Hay Riad.' },
     coiffure: { title: 'Coiffure & soins capillaires à Hay Riad – Maison Minaé', description: 'Soins capillaires ORIBE et Tokio Inkarami, avec diagnostic et analyse du cuir chevelu offerts pour tout soin capillaire. Hay Riad, Rabat.' },
@@ -20,17 +27,18 @@ export default {
     galerie: { title: 'Galerie – Maison Minaé', description: 'Coiffure, onglerie, Head Spa, soins et l’univers de la Maison.' },
     tarifs: { title: 'Tarifs – Maison Minaé, Rabat', description: 'La carte des prestations de Maison Minaé par univers. Tarifs communiqués sur demande.' },
     reservation: { title: 'Réservation – Maison Minaé, Rabat', description: 'Réservez chez Maison Minaé par téléphone au 05 37 56 50 88 ou par message privé sur Instagram, ou préparez votre demande en ligne.' },
-    contact: { title: 'Contact & accès – Maison Minaé, Hay Riad', description: 'Maison Minaé, Magasin n°11, Bâtiment B, angle des rues Al Hodal et Ananas, Hay Riad, Rabat. Ouvert 7j/7, 9h30–19h30. 05 37 56 50 88.' },
+    contact: { title: 'Contact & accès – Maison Minaé, Hay Riad', description: `Maison Minaé, Magasin n°11, Bâtiment B, angle des rues Al Hodal et Ananas, Hay Riad, Rabat. ${hoursText('fr')}. 05 37 56 50 88.` },
     privacy: { title: 'Politique de confidentialité – Maison Minaé', description: 'Comment Maison Minaé traite vos données personnelles.' },
     notFound: { title: 'Page introuvable – Maison Minaé', description: 'Cette page n’existe pas ou a été déplacée.' }
   },
 
   ui: {
     skip: 'Aller au contenu',
-    announcement: ['Maison Minaé — Hay Riad, Rabat', 'Ouvert 7j/7, de 9h30 à 19h30'],
+    announcement: ['Maison Minaé — Hay Riad, Rabat', hoursText('fr')],
     home: 'Accueil',
     menuOpen: 'Ouvrir le menu',
     menuClose: 'Fermer le menu',
+    showServices: 'Afficher les univers de soin',
     mainNav: 'Navigation principale',
     language: 'Langue',
     book: 'Réserver',
@@ -49,7 +57,7 @@ export default {
     message: 'Écrire sur Instagram',
     directions: 'Itinéraire',
     hoursLabel: 'Horaires',
-    hours: 'Ouvert 7j/7, de 9h30 à 19h30',
+    hours: hoursText('fr'),
     addressLabel: 'Adresse',
     phoneLabel: 'Téléphone',
     footer: {
@@ -80,7 +88,7 @@ export default {
     items: [
       ['Comment prendre rendez-vous ?', 'Par téléphone au 05 37 56 50 88 ou par message privé sur Instagram (@maisonminae.ma). Vous pouvez aussi préparer votre demande en ligne, depuis la page Réservation.'],
       ['Où se trouve Maison Minaé ?', 'Magasin n°11, Bâtiment B, à l’angle des rues Al Hodal et Ananas, à Hay Riad, Rabat.'],
-      ['Quels sont vos horaires ?', 'La Maison est ouverte 7 jours sur 7, de 9h30 à 19h30.'],
+      ['Quels sont vos horaires ?', `La Maison est ouverte ${daysLong('fr')}, de ${timeLabel(site.hours.opens, 'fr')} à ${timeLabel(site.hours.closes, 'fr')}.`],
       ['Quels types de prestations proposez-vous ?', 'Coiffure et soins capillaires, Head Spa, onglerie (manucure et pédicure), soins du visage et diagnostic beauté : analyse de peau et analyse du cuir chevelu.'],
       ['Proposez-vous des soins personnalisés ?', 'Oui. Pour tout soin capillaire, un diagnostic personnalisé avec analyse du cuir chevelu vous est offert. Pour la peau, notre Skin Analyzer évalue hydratation, pores, rides, pigmentation, sébum et imperfections afin d’orienter le choix du soin.']
     ],
@@ -155,7 +163,7 @@ export default {
       items: [
         ['Comprendre', 'Analyse de peau au Skin Analyzer, diagnostic du cuir chevelu pour tout soin capillaire.'],
         ['Choisir', 'Des marques professionnelles sélectionnées : ORIBE, Tokio Inkarami, Esthemax.'],
-        ['Prendre le temps', 'Un lieu ouvert 7 jours sur 7, pour s’accorder une parenthèse quand vous le souhaitez.']
+        ['Prendre le temps', `Un lieu ouvert ${daysLong('fr')}, pour s’accorder une parenthèse quand vous le souhaitez.`]
       ]
     },
     visit: { eyebrow: 'Nous rendre visite', title: 'Hay Riad, Rabat.' }
@@ -192,7 +200,8 @@ export default {
     filters: { all: 'Tout', coiffure: 'Coiffure', ongles: 'Ongles', 'head-spa': 'Head Spa', soins: 'Soins', maison: 'La Maison' },
     note: 'Visuels d’illustration : la galerie accueillera les photographies de la Maison.',
     open: 'Agrandir',
-    lightbox: { close: 'Fermer', prev: 'Image précédente', next: 'Image suivante', counter: (i, n) => `${i} / ${n}` },
+    lightbox: { close: 'Fermer', prev: 'Image précédente', next: 'Image suivante', counter: (i, n) => `${i} / ${n}`, error: 'Image indisponible.' },
+    empty: 'Aucune image dans cette catégorie pour le moment.',
     instagram: 'Suivre la Maison sur Instagram'
   },
 
@@ -207,7 +216,7 @@ export default {
     hero: { eyebrow: 'Réservation', title: 'Choisissez votre moment.', text: 'La Maison prend vos rendez-vous par téléphone et par message privé sur Instagram.' },
     channels: {
       phoneTitle: 'Par téléphone',
-      phoneText: '7 jours sur 7, de 9h30 à 19h30.',
+      phoneText: `${hoursText('fr')}.`,
       messageTitle: 'Par message privé',
       messageText: 'Écrivez-nous sur Instagram, @maisonminae.ma.'
     },
@@ -223,7 +232,7 @@ export default {
       serviceAdviceText: 'Vous ne savez pas encore : la Maison vous oriente.',
       dateLabel: 'Date souhaitée',
       timeLabel: 'Heure souhaitée',
-      timeHint: 'Entre 9h30 et 19h30, 7 jours sur 7.',
+      timeHint: `Heure souhaitée entre ${first} et ${last}. La Maison vous confirme le créneau.`,
       nameLabel: 'Nom et prénom',
       phoneLabel: 'Téléphone',
       phoneHint: 'Pour que la Maison puisse vous rappeler.',
@@ -235,18 +244,41 @@ export default {
       summaryTitle: 'Votre demande',
       summary: { category: 'Univers', service: 'Prestation', when: 'Préférence', name: 'Nom', phone: 'Téléphone', note: 'Précisions' },
       sendTitle: 'Envoyer à la Maison',
-      sendInstagram: 'Copier et écrire sur Instagram',
+      copy: 'Copier la demande',
+      openInstagram: 'Ouvrir Instagram',
       sendCall: 'Appeler la Maison',
       sendEndpoint: 'Envoyer la demande',
-      copied: 'Demande copiée. Collez-la dans votre message Instagram.',
-      copyFailed: 'Copie impossible : sélectionnez le texte ci-dessus pour le copier.',
-      sent: 'Demande transmise. La Maison vous recontacte pour confirmer, ou proposer un autre créneau.',
-      sendError: 'L’envoi n’a pas abouti. Appelez la Maison ou écrivez-lui sur Instagram.',
+      sendHowTo: 'Pour l’envoyer par message : copiez la demande, ouvrez Instagram, puis collez-la dans un message à @maisonminae.ma.',
       disclaimer: 'Ceci est une demande de rendez-vous, pas une réservation confirmée.',
-      required: 'Merci de compléter ce champ.',
-      invalidPhone: 'Indiquez un numéro de téléphone valide.',
-      invalidTime: 'Choisissez une heure entre 9h30 et 19h30.',
-      pastDate: 'Choisissez une date à partir d’aujourd’hui.',
+      newRequest: 'Préparer une autre demande',
+      messages: {
+        'category-required': 'Choisissez un univers pour continuer.',
+        'service-required': 'Choisissez une prestation pour continuer.',
+        'date-required': 'Choisissez une date.',
+        'date-invalid': 'Indiquez une date valide.',
+        'date-past': 'Cette date est passée. Choisissez une date à partir d’aujourd’hui.',
+        'date-too-far': `Choisissez une date dans les ${site.bookingRules.maxDaysAhead} prochains jours.`,
+        'date-closed': 'La Maison est fermée ce jour-là. Choisissez une autre date.',
+        'date-no-slots-today': 'Plus aucune heure ne peut être demandée aujourd’hui. Choisissez une autre date.',
+        'time-required': 'Choisissez une heure souhaitée.',
+        'time-invalid': `Choisissez une heure entre ${first} et ${last}.`,
+        'time-elapsed': 'Cette heure est déjà passée. Choisissez une heure plus tardive ou une autre date.',
+        'name-required': 'Indiquez votre nom (2 caractères au moins).',
+        'phone-required': 'Indiquez un numéro de téléphone.',
+        'phone-characters': 'Le numéro ne peut contenir que des chiffres, des espaces, des points, des tirets, des parenthèses et un « + » au début.',
+        'phone-plus': 'Le « + » ne peut figurer qu’au début du numéro.',
+        'phone-short': 'Ce numéro est incomplet.',
+        'phone-long': 'Ce numéro est trop long.',
+        'phone-format': 'Ce numéro ne semble pas valide. Exemples : 06 12 34 56 78 ou +212 6 12 34 56 78.',
+        'review-changed': 'Une information doit être vérifiée avant d’envoyer la demande.',
+        copied: 'Demande copiée. Ouvrez Instagram et collez-la dans un message.',
+        'copy-failed': 'La copie automatique n’a pas fonctionné. Le texte de la demande est sélectionné : copiez-le manuellement (Ctrl + C, ⌘ + C sur Mac, ou appui long sur mobile).',
+        sending: 'Envoi de la demande…',
+        sent: 'Demande transmise. Ce n’est pas encore un rendez-vous confirmé : la Maison vous recontacte pour confirmer ou proposer un autre créneau.',
+        'send-error': 'L’envoi n’a pas abouti. Réessayez, appelez la Maison ou écrivez-lui sur Instagram.',
+        'send-timeout': 'La demande n’a pas reçu de réponse à temps. Réessayez, ou appelez la Maison.',
+        'image-error': 'Image indisponible.'
+      },
       messageIntro: 'Bonjour Maison Minaé, je souhaite prendre rendez-vous.',
       noJs: 'Pour préparer votre demande en ligne, activez JavaScript. Vous pouvez aussi appeler la Maison au 05 37 56 50 88.'
     }
