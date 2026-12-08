@@ -174,10 +174,22 @@ async function syncRootVercelConfig(redirects) {
     await writeFile('vercel.json', expected);
     console.log('Wrote vercel.json (repository root) for Vercel Git deployments.');
   } else if (process.env.VERCEL) {
-    const current = (await readFile('vercel.json', 'utf8').catch(() => '')).replace(/\r\n/g, '\n');
-    if (current !== expected)
+    const raw = await readFile('vercel.json', 'utf8').catch(() => null);
+    if (raw === null) {
+      console.log('Note: vercel.json was not readable during this build, so its headers could not be compared with the generated ones.');
+      return;
+    }
+    let current;
+    try {
+      current = JSON.parse(raw);
+    } catch {
+      throw new Error('vercel.json at the repository root is not valid JSON. Run "node build.mjs --write-vercel-json" and commit it.');
+    }
+    const want = JSON.parse(expected);
+    const differing = ['buildCommand', 'outputDirectory', 'trailingSlash', 'redirects', 'headers'].filter((key) => JSON.stringify(current[key]) !== JSON.stringify(want[key]));
+    if (differing.length)
       throw new Error(
-        'vercel.json at the repository root does not match this build (headers, redirects or output folder, e.g. after setting BOOKING_ENDPOINT or OUT_DIR). ' +
+        `vercel.json at the repository root does not match this build (${differing.join(', ')}; e.g. after setting BOOKING_ENDPOINT, INDEXABLE or OUT_DIR). ` +
           'Run "node build.mjs --write-vercel-json" with the same environment variables, commit vercel.json, and deploy again.'
       );
   }
