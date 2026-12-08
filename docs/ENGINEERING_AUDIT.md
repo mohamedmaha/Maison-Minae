@@ -69,7 +69,7 @@ Private by default: `noindex, nofollow` meta on every page, `X-Robots-Tag` heade
 | Cloudflare Pages | `_redirects` (301) | `_headers` | nearest `404.html` (French at root, English under `/en/`) |
 | Vercel | `vercel.json` (`permanent`) | `vercel.json` | `404.html` at the root (French) |
 
-Vercel reads `vercel.json` from the folder it deploys. The generated `dist/vercel.json` therefore applies when `dist/` itself is deployed; with Vercel's Git integration (which builds the repository), the project's Output Directory must be set to `dist` and the headers and redirects must come from a `vercel.json` at the repository root. The repository's existing Vercel project expects `public`, so its preview builds fail; nothing is published until the owner configures it.
+Vercel reads `vercel.json` from the folder it builds. With the Git integration that is the repository root, so a root `vercel.json` (build command, `dist` as output, the generated redirects and headers) is committed; `node build.mjs --write-vercel-json` regenerates it, a build test checks it equals the generated configuration, and a build running on Vercel stops if it does not match (e.g. `BOOKING_ENDPOINT` set in Vercel without regenerating the file), so deployed headers cannot drift. The generated `dist/vercel.json` still applies when `dist/` itself is uploaded. Before this file existed, every build of the repository's Vercel project failed (it looked for an output folder named `public`).
 | Generic (nginx, Apache, S3) | HTML redirect pages generated at every old address | must be copied from `_headers` into the server config | configure `404.html` |
 
 ## 4. Residual risks

@@ -63,7 +63,7 @@ Opening hours and booking rules (interval, last request time, booking window, le
 
 2. Upload `dist/` to a static host. The build writes the host configuration:
    - **Netlify, Cloudflare Pages:** `_redirects` (301 from the previous site’s addresses) and `_headers` (CSP, security and cache headers).
-   - **Vercel:** `vercel.json` (same redirects and headers, trailing slashes).
+   - **Vercel (Git integration):** the root `vercel.json` tells Vercel to run `npm run build`, serve `dist/`, and apply the same redirects and headers. It is generated: after changing headers or redirects, or before setting `SITE_URL`, `INDEXABLE` or `BOOKING_ENDPOINT` in Vercel, run `node build.mjs --write-vercel-json` with the same variables and commit the file (a build on Vercel stops if it does not match). Uploading `dist/` itself also works: it carries its own `vercel.json`.
    - **Other hosts (nginx, Apache, S3 + CloudFront):** HTML redirect pages are generated at every old address; copy the headers from `dist/_headers` into the server configuration and serve `404.html` for unknown paths.
 3. Run `npm run qa` before each deployment. See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the release checklist.
 

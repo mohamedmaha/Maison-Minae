@@ -63,7 +63,7 @@ Screenshots in `docs/screenshots/hardening/` (home, booking, diagnostic, brands,
 - A real booking endpoint (none is configured; the mock covers the protocol).
 - The deployed host: HTTPS, its compression and caching, 301s from `_redirects` / `vercel.json`, headers as served.
 - A complete CI run on GitHub (the first run stopped on the invalid workflow file, see above).
-- Deployment on Vercel: the repository is connected to a Vercel project whose preview build of this branch ran `npm run build` successfully, then failed because the project expects an output folder named `public` (the site builds into `dist/`). Nothing was published.
+- Deployment on Vercel: the repository's Vercel project failed every build (it expected an output folder named `public`) until a root `vercel.json` was added; headers and redirects as served by Vercel are checked on the deployment itself, not by the automated tests.
 
 ---
 

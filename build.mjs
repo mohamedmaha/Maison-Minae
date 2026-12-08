@@ -158,6 +158,31 @@ function vercelConfig(redirects) {
   );
 }
 
+// Vercel's Git integration builds the repository and reads ./vercel.json at its root
+// (dist/vercel.json only applies when dist/ itself is uploaded). The root file is this build's
+// Vercel configuration plus how to build it. `node build.mjs --write-vercel-json` regenerates
+// it; a build running on Vercel stops if it no longer matches, so the deployed headers (CSP
+// included) are always the ones this build generated.
+function rootVercelConfig(redirects) {
+  const { $schema, ...rest } = JSON.parse(vercelConfig(redirects));
+  return JSON.stringify({ $schema, buildCommand: 'npm run build', outputDirectory: out.split(/[\\/]/).join('/'), ...rest }, null, 2) + '\n';
+}
+
+async function syncRootVercelConfig(redirects) {
+  const expected = rootVercelConfig(redirects);
+  if (process.argv.includes('--write-vercel-json')) {
+    await writeFile('vercel.json', expected);
+    console.log('Wrote vercel.json (repository root) for Vercel Git deployments.');
+  } else if (process.env.VERCEL) {
+    const current = (await readFile('vercel.json', 'utf8').catch(() => '')).replace(/\r\n/g, '\n');
+    if (current !== expected)
+      throw new Error(
+        'vercel.json at the repository root does not match this build (headers, redirects or output folder, e.g. after setting BOOKING_ENDPOINT or OUT_DIR). ' +
+          'Run "node build.mjs --write-vercel-json" with the same environment variables, commit vercel.json, and deploy again.'
+      );
+  }
+}
+
 async function build() {
   const started = Date.now();
   await ensureFonts();
@@ -201,6 +226,7 @@ async function build() {
   await write('_redirects', redirects.map(([from, to]) => `${from} ${to} 301`).join('\n') + '\n');
   await write('_headers', headersFile());
   await write('vercel.json', vercelConfig(redirects));
+  await syncRootVercelConfig(redirects);
 
   // Search engines: blocked until the owner authorises publication (INDEXABLE=true).
   if (site.indexable) {

@@ -193,6 +193,28 @@ describe('security headers and CSP', () => {
     for (const r of vercel.redirects) assert.ok(redirects.some((line) => line.startsWith(r.source + ' ' + r.destination)), r.source);
   });
 
+  test('root vercel.json (Vercel Git builds) = the generated configuration + build command and dist/', async () => {
+    // Vercel reads ./vercel.json, not dist/vercel.json, when it builds the repository.
+    const root = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8'));
+    const generated = JSON.parse(await read('A', 'vercel.json'));
+    assert.equal(root.buildCommand, 'npm run build');
+    assert.equal(root.outputDirectory, 'dist');
+    for (const key of ['$schema', 'trailingSlash', 'redirects', 'headers']) assert.deepEqual(root[key], generated[key], key);
+  });
+
+  test('a build on Vercel stops when root vercel.json does not match the configuration', async () => {
+    const dir = '.tmp/test-build-vercel';
+    try {
+      await assert.rejects(build({ ...CLEAN_ENV, OUT_DIR: dir, BOOKING_ENDPOINT: 'https://api.example.com/booking', VERCEL: '1' }), (err) => {
+        assert.equal(err.code, 1);
+        assert.match(err.stderr, /vercel\.json at the repository root does not match/);
+        return true;
+      });
+    } finally {
+      await rm(join(ROOT, dir), { recursive: true, force: true });
+    }
+  });
+
   test('page data JSON cannot break out of its script element', async () => {
     const page = await read('A', pagePath('en', 'reservation'));
     const json = page.match(/<script type="application\/json" id="booking-data">([\s\S]*?)<\/script>/)[1];

@@ -15,6 +15,7 @@
 
 ### Added
 - Content-Security-Policy (hash-based, no `unsafe-inline`) and security headers in `_headers` (Netlify, Cloudflare Pages) and a generated `vercel.json` (Vercel redirects and headers); applied by the local server too.
+- Root `vercel.json` for Vercel Git deployments (build command, `dist/`, generated headers and redirects), regenerated with `node build.mjs --write-vercel-json` and checked by the build on Vercel.
 - Local server compresses text responses (Brotli, gzip) like the static hosts, with `Vary: Accept-Encoding`.
 - Build-time validation of `SITE_URL`, `INDEXABLE`, `BOOKING_ENDPOINT`, `OUT_DIR` (`src/content/env.js`); `.env.example`.
 - Tests: `npm test` (unit, HTTP server, build configurations A/B/C, localisation, security, reproducibility), extended `npm run e2e` (27 viewports, axe-core WCAG 2.2 AA, keyboard, fake-clock booking, clipboard, mocked endpoint, no-JS, HTTP), `npm run lint`, `npm run a11y`, `npm run lighthouse` (`--runs=N` keeps the median run), `npm run qa`; GitHub Actions QA workflow (read-only, no deployment).
