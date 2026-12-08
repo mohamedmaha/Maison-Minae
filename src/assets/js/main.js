@@ -1,14 +1,17 @@
-// Maison Minaé — progressive enhancements. Every page reads and navigates without this file;
-// it adds the mobile drawer, dropdowns, scroll reveals, gallery filters and lightbox,
-// the price filter and the step-by-step booking request.
+// Maison Minaé — progressive enhancements. Every page reads and navigates without this file
+// (the footer lists every page); it adds the mobile drawer, dropdowns, scroll reveals, gallery
+// filters and lightbox, the price filter and the step-by-step appointment request.
 (() => {
   const body = document.body;
+  const root = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Off-canvas drawer ----------
   const drawer = document.getElementById('drawer');
   const overlay = document.querySelector('.drawer-overlay');
   const openers = document.querySelectorAll('[data-drawer-open]');
+  // Everything behind the drawer becomes inert while it is open (no focus, no screen-reader access).
+  const background = () => [...document.querySelectorAll('.chrome, main, .footer, .booking-sticky, .skip-link')];
   let lastFocus = null;
 
   function openDrawer() {
@@ -20,11 +23,13 @@
     void overlay.offsetWidth; // commit the closed state so the transitions run
     body.classList.add('drawer-open');
     overlay.classList.add('is-visible');
+    background().forEach((el) => (el.inert = true));
     drawer.querySelector('.drawer__close')?.focus({ preventScroll: true });
   }
 
   function closeDrawer() {
     if (!drawer || !body.classList.contains('drawer-open')) return;
+    background().forEach((el) => (el.inert = false));
     body.classList.remove('drawer-open');
     overlay.classList.remove('is-visible');
     drawer.inert = true;
@@ -58,9 +63,25 @@
   });
   matchMedia('(min-width: 1180px)').addEventListener('change', (e) => e.matches && closeDrawer());
 
+  // ---------- Images that load only when needed (menu imagery) ----------
+  function loadLazyImages(scope) {
+    scope.querySelectorAll('[data-lazy-img]').forEach((ph) => {
+      const img = new Image();
+      img.alt = ph.dataset.alt || '';
+      img.width = Number(ph.dataset.width) || 0;
+      img.height = Number(ph.dataset.height) || 0;
+      img.decoding = 'async';
+      if (ph.dataset.sizes) img.sizes = ph.dataset.sizes;
+      if (ph.dataset.srcset) img.srcset = ph.dataset.srcset;
+      img.src = ph.dataset.src;
+      ph.replaceWith(img);
+    });
+  }
+
   // ---------- Dropdowns (services menu, language) ----------
   const dropdowns = [...document.querySelectorAll('[data-dropdown]')];
   const setOpen = (dd, open) => {
+    if (open) loadLazyImages(dd);
     dd.classList.toggle('is-open', open);
     dd.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', String(open));
   };
@@ -103,11 +124,25 @@
     if (e.key === 'Escape') closeDrawer();
   });
 
-  // ---------- Mobile booking bar: only after the first screen ----------
-  const root = document.documentElement;
-  const updateSticky = () => root.classList.toggle('show-sticky', scrollY > innerHeight * 0.6);
-  addEventListener('scroll', updateSticky, { passive: true });
-  updateSticky();
+  // ---------- Mobile booking bar: only after the first screen (one update per frame) ----------
+  let stickyQueued = false;
+  const updateSticky = () => {
+    stickyQueued = false;
+    root.classList.toggle('show-sticky', scrollY > innerHeight * 0.6);
+  };
+  addEventListener(
+    'scroll',
+    () => {
+      if (!stickyQueued) {
+        stickyQueued = true;
+        requestAnimationFrame(updateSticky);
+      }
+    },
+    { passive: true }
+  );
+  // First check on the next frame: reading scrollY now would force a full layout before the
+  // first paint (measured: ~200 ms on a throttled phone, delaying the hero image).
+  requestAnimationFrame(updateSticky);
 
   // ---------- Scroll reveals ----------
   const revealables = document.querySelectorAll('[data-reveal]');
@@ -115,6 +150,8 @@
   if (reduceMotion || !('IntersectionObserver' in window)) {
     revealables.forEach(reveal);
   } else {
+    // The observer reports every element once on start (visible ones reveal immediately),
+    // so no layout-forcing "safety net" is needed.
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((entry) => {
@@ -126,9 +163,7 @@
       { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
     );
     revealables.forEach((el) => io.observe(el));
-    // Safety net: never leave content hidden (e.g. print, anchors, odd layouts).
     addEventListener('beforeprint', () => revealables.forEach(reveal));
-    setTimeout(() => document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach((el) => el.getBoundingClientRect().top < innerHeight && reveal(el)), 1200);
   }
 
   // ---------- Filters (gallery and prices) ----------
@@ -145,14 +180,18 @@
 
   const gallery = document.querySelector('[data-gallery]');
   setupFilters(document.querySelector('[data-filters]'), (tag) => {
+    let shown = 0;
     gallery.querySelectorAll('[data-tag]').forEach((item) => {
       item.hidden = tag !== 'all' && item.dataset.tag !== tag;
       if (!item.hidden) {
+        shown++;
         item.style.animation = 'none';
         void item.offsetWidth;
         item.style.animation = '';
       }
     });
+    const empty = document.querySelector('[data-gallery-empty]');
+    if (empty) empty.hidden = shown > 0;
   });
 
   setupFilters(document.querySelector('[data-price-filters]'), (id) => {
@@ -163,16 +202,29 @@
   const lightbox = document.querySelector('[data-lightbox]');
   if (lightbox && gallery && typeof lightbox.showModal === 'function') {
     const imgEl = lightbox.querySelector('.lightbox__img');
+    const errorEl = lightbox.querySelector('[data-lightbox-error]');
     const tagEl = lightbox.querySelector('[data-lightbox-tag]');
     const counterEl = lightbox.querySelector('[data-lightbox-counter]');
     let items = [];
     let index = 0;
     let opener = null;
 
+    imgEl.addEventListener('error', () => {
+      imgEl.hidden = true;
+      errorEl.hidden = false;
+    });
+    imgEl.addEventListener('load', () => {
+      imgEl.hidden = false;
+      errorEl.hidden = true;
+    });
+
     const visibleButtons = () => [...gallery.querySelectorAll('[data-tag]:not([hidden]) [data-lightbox-index]')];
     const show = (i) => {
+      if (!items.length) return;
       index = (i + items.length) % items.length;
       const btn = items[index];
+      errorEl.hidden = true;
+      imgEl.hidden = false;
       imgEl.srcset = btn.dataset.full;
       imgEl.src = btn.dataset.full.split(' ')[0];
       imgEl.alt = btn.dataset.alt;
@@ -203,7 +255,6 @@
       if (e.target === lightbox) lightbox.close();
     });
     lightbox.addEventListener('close', () => opener?.focus());
-    // Swipe on touch screens.
     let startX = null;
     lightbox.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
     lightbox.addEventListener('touchend', (e) => {
@@ -214,40 +265,88 @@
     });
   }
 
-  // ---------- Booking request (never claims a confirmed appointment) ----------
+  // ---------- Appointment request (never a confirmed appointment) ----------
   const form = document.querySelector('[data-booking]');
-  if (form) setupBooking(form);
+  if (form) {
+    if (window.MinaeBooking && document.getElementById('booking-data')) setupBooking(form, window.MinaeBooking);
+    else {
+      // The rules script did not load: hide the form and show the phone alternative.
+      form.hidden = true;
+      document.querySelector('[data-booking-fallback]')?.removeAttribute('hidden');
+    }
+  }
 
-  function setupBooking(form) {
-    const d = form.dataset;
-    const locale = d.locale === 'en' ? 'en-GB' : 'fr-FR';
+  function setupBooking(form, B) {
+    const data = JSON.parse(document.getElementById('booking-data').textContent);
+    const { config, messages, labels, endpoint } = data;
+    const dateLocale = data.locale === 'en' ? 'en-GB' : 'fr-FR';
     const steps = [...form.querySelectorAll('[data-step]')];
+    const last = steps.length;
     const progress = [...form.querySelectorAll('[data-progress]')];
     const info = form.querySelector('[data-step-info]');
+    const nav = form.querySelector('[data-nav]');
     const next = form.querySelector('[data-next]');
     const back = form.querySelector('[data-back]');
     const status = form.querySelector('[data-status]');
     const messageEl = form.querySelector('[data-message]');
     const summary = form.querySelector('[data-summary]');
     const dateInput = form.querySelector('#bk-date');
+    const timeSelect = form.querySelector('#bk-time');
+    const sendBtn = form.querySelector('[data-send-endpoint]');
+    const copyBtn = form.querySelector('[data-copy]');
+    const igLink = form.querySelector('[data-open-instagram]');
+    const again = form.querySelector('[data-again]');
+    const TIMEOUT_MS = 15000;
+
     let current = 1;
+    // Request lifecycle for the optional endpoint: idle → submitting → success | failure.
+    let requestState = 'idle';
+    let requestId = null;
+    let preparedText = '';
 
-    // Today in Rabat (Africa/Casablanca), as YYYY-MM-DD.
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    dateInput.min = today;
-    const max = new Date(today + 'T12:00:00Z');
-    max.setUTCDate(max.getUTCDate() + 90);
-    dateInput.max = max.toISOString().slice(0, 10);
-
-    const value = (name) => form.elements[name]?.value?.trim() ?? '';
+    const now = () => B.zonedNow(config.timeZone, new Date());
+    const value = (name) => (form.elements[name]?.value || '').trim();
     const checked = (name) => form.querySelector(`input[name="${name}"]:checked`);
-    const errorFor = (name) => form.querySelector(`[data-error-for="${name}"]`);
-    const setError = (name, msg) => {
-      const el = errorFor(name);
-      if (el) el.textContent = msg || '';
+
+    function setStatus(text, state = '') {
+      status.textContent = text;
+      status.dataset.state = state;
+    }
+
+    function setError(name, code) {
+      const el = form.querySelector(`[data-error-for="${name}"]`);
+      if (el) el.textContent = code ? messages[code] || code : '';
       const field = form.elements[name];
-      if (field && field.setAttribute && !(field instanceof RadioNodeList)) field.setAttribute('aria-invalid', msg ? 'true' : 'false');
-    };
+      if (field && !(field instanceof RadioNodeList)) field.setAttribute('aria-invalid', code ? 'true' : 'false');
+      return !code;
+    }
+
+    // Keep the date bounds and the selectable times in step with the real clock in Rabat.
+    function refreshDateBounds() {
+      const n = now();
+      dateInput.min = n.date;
+      dateInput.max = B.maxDate(config, n);
+      return n;
+    }
+
+    function refreshTimes({ announce = false } = {}) {
+      const n = refreshDateBounds();
+      const date = dateInput.value;
+      const available = new Set(date ? B.availableSlots(config, date, n) : B.slotsFor(config));
+      let cleared = false;
+      [...timeSelect.options].forEach((opt) => {
+        if (!opt.value) return;
+        opt.disabled = !available.has(opt.value);
+        if (opt.disabled && opt.selected) {
+          timeSelect.value = '';
+          cleared = true;
+        }
+      });
+      if (cleared && announce) setError('time', 'time-elapsed');
+      const dateProblem = date ? B.checkDate(config, date, n) : null;
+      if (date && dateProblem && announce) setError('date', dateProblem);
+      return cleared;
+    }
 
     function filterServices() {
       const cat = checked('category')?.value;
@@ -258,47 +357,70 @@
       });
     }
 
-    function validate(step) {
+    function focusInvalid(step) {
+      const scope = steps[step - 1];
+      const target = scope.querySelector('[aria-invalid="true"]') || scope.querySelector('input:not([type="radio"]), select, textarea') || scope.querySelector('.choice:not([hidden]) input');
+      target?.focus();
+    }
+
+    function validateStep(step, { focus = true } = {}) {
       let ok = true;
-      const need = (cond, name, msg) => {
-        setError(name, cond ? '' : msg);
-        if (!cond) ok = false;
-      };
-      if (step === 1) need(!!checked('category'), 'category', d.errRequired);
-      if (step === 2) need(!!checked('service'), 'service', d.errRequired);
+      if (step === 1) ok = setError('category', checked('category') ? null : 'category-required');
+      if (step === 2) {
+        const svc = checked('service');
+        ok = setError('service', svc && !svc.closest('.choice').hidden ? null : 'service-required');
+      }
       if (step === 3) {
-        const date = value('date');
-        need(!!date, 'date', d.errRequired);
-        if (date) need(date >= today && date <= dateInput.max, 'date', d.errPast);
-        need(!!value('time'), 'time', d.errRequired);
+        // Check first, then refresh: refreshing clears a time that has just elapsed, and the
+        // visitor should be told why ("time-elapsed") rather than only "choose a time".
+        const problem = B.checkDateTime(config, value('date'), value('time'), now());
+        refreshTimes();
+        const onDate = problem && problem.startsWith('date-');
+        setError('date', onDate ? problem : null);
+        setError('time', problem && !onDate ? problem : null);
+        ok = !problem;
       }
       if (step === 4) {
-        need(value('name').length >= 2, 'name', d.errRequired);
-        const digits = value('phone').replace(/[^\d]/g, '');
-        need(digits.length >= 9 && digits.length <= 15, 'phone', d.errPhone);
+        const nameOk = setError('name', value('name').length >= 2 ? null : 'name-required');
+        const phone = B.checkPhone(value('phone'));
+        const phoneOk = setError('phone', phone.ok ? null : phone.code);
+        ok = nameOk && phoneOk;
       }
-      if (!ok) form.querySelector('[aria-invalid="true"], [data-step]:not([hidden]) input:not([type="radio"])')?.focus?.();
+      if (!ok && focus) focusInvalid(step);
       return ok;
+    }
+
+    /** Re-check every step (e.g. the chosen time may have passed while the page stayed open). */
+    function validateAll() {
+      for (let s = 1; s < last; s++) {
+        if (!validateStep(s, { focus: false })) {
+          go(s);
+          focusInvalid(s);
+          setStatus(messages['review-changed'], 'error');
+          return false;
+        }
+      }
+      return true;
     }
 
     function formatWhen() {
       const date = new Date(value('date') + 'T12:00:00Z');
-      const day = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
-      const time = d.locale === 'en' ? value('time') : value('time').replace(':', 'h');
-      return d.locale === 'en' ? `${day}, around ${time}` : `${day}, vers ${time}`;
+      const day = new Intl.DateTimeFormat(dateLocale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+      const time = timeSelect.selectedOptions[0]?.textContent || value('time');
+      return data.locale === 'en' ? `${day}, around ${time}` : `${day}, vers ${time}`;
     }
 
     function buildSummary() {
       const cat = checked('category');
       const svc = checked('service');
       const rows = [
-        [d.labelCategory, cat?.closest('.choice').querySelector('.choice__name').textContent],
-        [d.labelService, svc?.dataset.label],
-        [d.labelWhen, formatWhen()],
-        [d.labelName, value('name')],
-        [d.labelPhone, value('phone')]
+        [labels.category, cat?.closest('.choice').querySelector('.choice__name').textContent],
+        [labels.service, svc?.dataset.label],
+        [labels.when, formatWhen()],
+        [labels.name, value('name')],
+        [labels.phone, value('phone')]
       ];
-      if (value('note')) rows.push([d.labelNote, value('note')]);
+      if (value('note')) rows.push([labels.note, value('note')]);
       summary.replaceChildren(
         ...rows.flatMap(([k, v]) => {
           const dt = document.createElement('dt');
@@ -308,7 +430,13 @@
           return [dt, dd];
         })
       );
-      messageEl.value = [d.msgIntro, '', ...rows.map(([k, v]) => `${k} : ${v}`)].join('\n');
+      const text = [labels.intro, '', ...rows.map(([k, v]) => `${k} : ${v}`)].join('\n');
+      if (text !== preparedText) {
+        preparedText = text;
+        requestId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+        if (requestState === 'failure') requestState = 'idle';
+      }
+      messageEl.value = text;
     }
 
     function go(step, { focus = true } = {}) {
@@ -319,13 +447,14 @@
         p.classList.toggle('is-current', n === step);
         p.classList.toggle('is-done', n < step);
       });
-      info.textContent = info.dataset.template.replace('{i}', step).replace('{n}', steps.length);
-      back.hidden = step === 1;
-      next.hidden = step === steps.length;
-      next.querySelector('span').textContent = step === steps.length - 1 ? next.dataset.labelReview : next.dataset.labelNext;
-      status.textContent = '';
+      info.textContent = labels.stepOf.replace('{i}', step).replace('{n}', last);
+      back.hidden = step === 1 || requestState === 'success';
+      next.hidden = step === last;
+      next.querySelector('span').textContent = step === last - 1 ? labels.review : labels.next;
+      if (requestState !== 'success') setStatus('');
       if (step === 2) filterServices();
-      if (step === steps.length) buildSummary();
+      if (step === 3) refreshTimes();
+      if (step === last) buildSummary();
       if (focus) {
         const target = steps[step - 1].querySelector('legend, h3') || steps[step - 1];
         target.setAttribute('tabindex', '-1');
@@ -334,66 +463,150 @@
       }
     }
 
-    next.addEventListener('click', () => validate(current) && go(current + 1));
-    back.addEventListener('click', () => go(current - 1));
-    form.addEventListener('change', (e) => {
-      if (e.target.name) setError(e.target.name, '');
-      if (e.target.name === 'category') filterServices();
-    });
-    form.addEventListener('submit', (e) => e.preventDefault());
+    function advance() {
+      if (current < last && validateStep(current)) go(current + 1);
+    }
 
-    // Send by Instagram: copy the prepared text, then the link opens the private message.
-    const ig = form.querySelector('[data-send-instagram]');
-    ig?.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(messageEl.value);
-        status.textContent = d.copied;
-      } catch {
-        messageEl.focus();
-        messageEl.select();
-        status.textContent = document.execCommand?.('copy') ? d.copied : d.copyFailed;
+    next.addEventListener('click', advance);
+    back.addEventListener('click', () => go(current - 1));
+    // Enter inside a field = "Continue" on steps 1–4; nothing is sent implicitly on the review.
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (current < last) advance();
+    });
+    // Browsers do not submit forms from radio buttons, so Enter on a choice continues explicitly.
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('input[type="radio"]') && current < last) {
+        e.preventDefault();
+        advance();
       }
     });
+    form.addEventListener('change', (e) => {
+      if (e.target.name) setError(e.target.name, null);
+      if (e.target.name === 'category') filterServices();
+      if (e.target === dateInput) refreshTimes({ announce: true });
+    });
+    dateInput.addEventListener('input', () => refreshTimes());
+    timeSelect.addEventListener('focus', () => refreshTimes({ announce: true }));
+    // Pages left open: refresh against the clock when the visitor comes back, and every minute.
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && refreshTimes({ announce: current === 3 }));
+    setInterval(() => document.visibilityState === 'visible' && current === 3 && refreshTimes({ announce: true }), 60000);
 
-    // Optional endpoint configured by the owner (BOOKING_ENDPOINT). Not active by default.
-    const endpointBtn = form.querySelector('[data-send-endpoint]');
-    endpointBtn?.addEventListener('click', async () => {
-      endpointBtn.disabled = true;
+    // ----- Copy the prepared request (separate from opening Instagram) -----
+    async function copyRequest() {
+      if (!validateAll()) return false;
+      buildSummary();
       try {
-        const res = await fetch(d.endpoint, {
+        if (!navigator.clipboard || !window.isSecureContext) throw new Error('clipboard unavailable');
+        await navigator.clipboard.writeText(messageEl.value);
+        setStatus(messages.copied, 'copied');
+        return true;
+      } catch {
+        // Fallback: select the text and try the legacy copy command; if that fails too,
+        // leave the text selected so the visitor can copy it by hand.
+        messageEl.focus();
+        messageEl.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        setStatus(ok ? messages.copied : messages['copy-failed'], ok ? 'copied' : 'copy-failed');
+        return ok;
+      }
+    }
+    copyBtn?.addEventListener('click', copyRequest);
+    // Opening Instagram is a plain link; only block it if the request became invalid.
+    igLink?.addEventListener('click', (e) => {
+      if (!validateAll()) e.preventDefault();
+    });
+
+    // ----- Optional endpoint (BOOKING_ENDPOINT): one request at a time, no resubmission -----
+    async function send() {
+      if (!sendBtn || requestState === 'submitting' || requestState === 'success') return;
+      if (!validateAll()) return;
+      buildSummary();
+      requestState = 'submitting';
+      sendBtn.disabled = true;
+      sendBtn.setAttribute('aria-busy', 'true');
+      setStatus(messages.sending, 'sending');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      try {
+        const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Idempotency-Key': requestId },
           body: JSON.stringify({
+            requestId,
+            kind: 'appointment-request', // a request to be confirmed by the Maison, not a booking
+            locale: data.locale,
             category: checked('category')?.value,
             service: checked('service')?.value,
             date: value('date'),
             time: value('time'),
+            timeZone: config.timeZone,
             name: value('name'),
             phone: value('phone'),
+            phoneE164: B.checkPhone(value('phone')).normalized,
             note: value('note'),
             message: messageEl.value
-          })
+          }),
+          signal: controller.signal
         });
-        status.textContent = res.ok ? d.sent : d.sendError;
-      } catch {
-        status.textContent = d.sendError;
+        if (!res.ok) throw new Error('http');
+        requestState = 'success';
+        setStatus(messages.sent, 'sent');
+        back.hidden = true;
+        again.hidden = false;
+      } catch (err) {
+        requestState = 'failure';
+        sendBtn.disabled = false;
+        setStatus(err.name === 'AbortError' ? messages['send-timeout'] : messages['send-error'], 'send-error');
       } finally {
-        endpointBtn.disabled = false;
+        clearTimeout(timer);
+        sendBtn.removeAttribute('aria-busy');
       }
+    }
+    sendBtn?.addEventListener('click', send);
+
+    // Starting over is always explicit after a successful send.
+    form.querySelector('[data-new-request]')?.addEventListener('click', () => {
+      form.reset();
+      form.querySelectorAll('[data-error-for]').forEach((el) => (el.textContent = ''));
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      requestState = 'idle';
+      preparedText = '';
+      requestId = null;
+      if (sendBtn) sendBtn.disabled = false;
+      again.hidden = true;
+      setStatus('');
+      go(1);
     });
 
-    // Deep link from a service row: /reservation/?service=<id>
+    // Deep link from a service row: /reservation/?service=<id>. Unknown ids are ignored.
     const preset = new URLSearchParams(location.search).get('service');
-    const presetInput = preset && form.querySelector(`input[name="service"][value="${CSS.escape(preset)}"]`);
-    if (presetInput) {
-      const cat = presetInput.closest('.choice').dataset.category;
-      const catInput = form.querySelector(`input[name="category"][value="${CSS.escape(cat)}"]`);
-      if (catInput) catInput.checked = true;
+    const presetInput = preset && [...form.querySelectorAll('input[name="service"]')].find((i) => i.value === preset);
+    const presetCategory = presetInput?.closest('.choice').dataset.category;
+    const catInput = presetCategory && [...form.querySelectorAll('input[name="category"]')].find((i) => i.value === presetCategory);
+    if (presetInput && catInput) {
+      catInput.checked = true;
       filterServices();
       presetInput.checked = true;
       go(3, { focus: false });
     } else {
       go(1, { focus: false });
     }
+    // The date bounds need the Rabat clock, whose first use loads Intl time-zone data (~120 ms
+    // on a throttled phone CPU). Step 3 sets them whenever it is shown, so page load skips
+    // this; it is warmed up in idle time once the visitor starts using the form.
+    const warmClock = () => {
+      form.removeEventListener('pointerdown', warmClock);
+      form.removeEventListener('focusin', warmClock);
+      (window.requestIdleCallback || setTimeout)(() => refreshDateBounds());
+    };
+    form.addEventListener('pointerdown', warmClock, { passive: true });
+    form.addEventListener('focusin', warmClock);
+    if (nav) nav.hidden = false;
   }
 })();

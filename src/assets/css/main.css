@@ -513,8 +513,8 @@ main:focus {
 .nav-item__toggle {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   background: none;
@@ -542,6 +542,22 @@ main:focus {
   visibility: visible;
   transform: none;
   transition: opacity 0.25s ease, transform 0.35s var(--ease-out), visibility 0s;
+}
+
+/* Without JavaScript: dropdowns open on hover and keyboard focus so their links stay
+   reachable, and controls that only work with JavaScript are not shown (the footer lists
+   every page). */
+html:not(.js) [data-dropdown]:hover > .dropdown-panel,
+html:not(.js) [data-dropdown]:focus-within > .dropdown-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: none;
+}
+
+html:not(.js) .filters,
+html:not(.js) .header__toggle {
+  display: none;
 }
 
 /* Services mega menu */
@@ -581,6 +597,11 @@ main:focus {
   margin-bottom: 14px;
   overflow: hidden;
   background: var(--ivory);
+}
+
+.mega__media .lazy-img {
+  display: block;
+  aspect-ratio: 4 / 5;
 }
 
 .mega__media img {
@@ -1205,6 +1226,13 @@ main:focus {
   text-align: center;
 }
 
+.gallery-empty {
+  padding: 48px 0;
+  color: var(--taupe);
+  font-size: 14px;
+  text-align: center;
+}
+
 .masonry {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1302,6 +1330,13 @@ main:focus {
   animation: fade-in 0.35s ease both;
 }
 
+.lightbox__error {
+  max-width: 36ch;
+  color: var(--on-dark);
+  font-size: 14px;
+  text-align: center;
+}
+
 .lightbox__caption {
   display: flex;
   gap: 18px;
@@ -1397,7 +1432,8 @@ main:focus {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 0;
+  min-height: 24px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--champagne);
   font-size: 10.5px;
   font-weight: 600;
@@ -1879,7 +1915,7 @@ main:focus {
 }
 
 .booking__progress span {
-  color: var(--champagne);
+  color: var(--accent);
 }
 
 .booking__progress li.is-done,
@@ -2109,6 +2145,40 @@ main:focus {
 
 .booking__status:empty {
   display: none;
+}
+
+.booking__status[data-state='copied'],
+.booking__status[data-state='sent'] {
+  padding-left: 12px;
+  border-left: 2px solid #3f6b4a;
+  color: #2f5539;
+}
+
+.booking__status[data-state='error'],
+.booking__status[data-state='copy-failed'],
+.booking__status[data-state='send-error'] {
+  padding-left: 12px;
+  border-left: 2px solid #9b3b2e;
+  color: #9b3b2e;
+}
+
+.booking__status[data-state='sending'] {
+  color: var(--taupe);
+}
+
+.booking__howto {
+  margin-top: 14px;
+  color: var(--taupe);
+  font-size: 13px;
+}
+
+.booking__again {
+  margin-top: 18px;
+}
+
+.booking [data-send-endpoint][aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .booking__nav {
@@ -2403,7 +2473,7 @@ body.drawer-open .drawer {
 }
 
 .drawer__num {
-  color: var(--champagne);
+  color: var(--accent);
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.16em;

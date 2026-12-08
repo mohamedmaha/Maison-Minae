@@ -1,11 +1,10 @@
-import { site, localePath } from '../content/site.js';
+import { site, localePath, bookingConfig, bookingSlots, timeLabel } from '../content/site.js';
 import { img, images, galleryOrder, srcset, altText } from '../content/images.js';
 import { categories, categoryById, servicesIn, publishedServices, brands, priceLabel } from '../content/services.js';
 import {
   esc,
   icon,
   cta,
-  link,
   eyebrow,
   sectionHead,
   pageHero,
@@ -15,7 +14,8 @@ import {
   gallery,
   split,
   addressBlock,
-  telHref
+  telHref,
+  jsonForScript
 } from './components.js';
 
 const paragraphs = (list) => list.map((p) => `<p class="section-copy">${esc(p)}</p>`).join('');
@@ -237,7 +237,7 @@ function servicePage(categoryId) {
     const analyses = d.analyses
       ? `<section class="section section--ivory" aria-labelledby="analyses-title">
       <div class="section__inner">
-        ${sectionHead({ eyebrow: s.analysesEyebrow, title: esc(d.philosophyTitle), id: 'analyses-title' })}
+        ${sectionHead({ title: esc(s.analysesEyebrow), id: 'analyses-title' })}
         <div class="analyses">${d.analyses
           .map(
             ([title, text, chips]) => `<article class="analysis" data-reveal><h3 class="analysis__title">${esc(title)}</h3><p>${esc(text)}</p><ul class="analysis__chips">${chips
@@ -303,11 +303,12 @@ function serviceRow(t, locale, sv) {
   </li>`;
 }
 
-function brandCard(t, locale, b, { compact = false } = {}) {
+/** level: heading level of the brand name (2 on the brands page, 3 inside a titled section). */
+function brandCard(t, locale, b, { compact = false, level = 3 } = {}) {
   const d = b[locale];
   return `<article class="brand-card${compact ? ' brand-card--compact' : ''}" id="${b.id}" data-reveal>
     <p class="brand-card__role">${esc(d.role)}</p>
-    <h3 class="brand-card__name">${esc(b.name)}</h3>
+    <h${level} class="brand-card__name">${esc(b.name)}</h${level}>
     <p class="brand-card__text">${esc(d.text)}</p>
     <ul class="brand-card__list">${d.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
   </article>`;
@@ -320,7 +321,7 @@ function marques(t, locale) {
     pageHero({ locale, image: 'maisonNiche', eyebrow: m.hero.eyebrow, title: esc(m.hero.title), text: m.hero.text }),
     `<section class="section" aria-label="${esc(m.hero.eyebrow)}">
       <div class="section__inner">
-        <div class="brand-cards brand-cards--full">${brands.map((b) => brandCard(t, locale, b)).join('')}</div>
+        <div class="brand-cards brand-cards--full">${brands.map((b) => brandCard(t, locale, b, { level: 2 })).join('')}</div>
         <p class="brands__disclaimer">${esc(m.disclaimer)}</p>
         <p class="brands__cta">${cta(t, { href: localePath(locale, 'coiffure'), label: m.cta, variant: 'outline' })}</p>
       </div>
@@ -332,7 +333,9 @@ function marques(t, locale) {
 // ---------------- Galerie ----------------
 function galerie(t, locale) {
   const g = t.galerie;
-  const tags = ['all', 'coiffure', 'ongles', 'head-spa', 'soins', 'maison'];
+  // A filter only exists for a category that actually has photos.
+  const present = new Set(galleryOrder.map((key) => images[key].tag));
+  const tags = ['all', ...['coiffure', 'ongles', 'head-spa', 'soins', 'maison'].filter((tag) => present.has(tag))];
   const items = galleryOrder
     .map((key, i) => {
       const tag = images[key].tag;
@@ -357,12 +360,14 @@ function galerie(t, locale) {
       <div class="section__inner">
         ${site.imagery === 'illustrative' ? `<p class="gallery-note">${esc(g.note)}</p>` : ''}
         <ul class="masonry" data-gallery>${items}</ul>
+        <p class="gallery-empty" data-gallery-empty hidden>${esc(g.empty)}</p>
         <p class="gallery__more">${cta(t, { href: site.links.instagram, label: g.instagram, variant: 'text', external: true, withArrow: true })}</p>
       </div>
     </section>
     <dialog class="lightbox" data-lightbox aria-label="${esc(g.hero.title)}">
       <div class="lightbox__frame">
         <img class="lightbox__img" src="${srcset(galleryOrder[0], '4:5', [720]).split(' ')[0]}" alt="${esc(altText(galleryOrder[0], locale))}" sizes="(max-width: 767px) 100vw, 70vh" loading="lazy" decoding="async">
+        <p class="lightbox__error" data-lightbox-error hidden>${esc(g.lightbox.error)}</p>
         <p class="lightbox__caption"><span data-lightbox-tag></span><span data-lightbox-counter data-template="${esc(g.lightbox.counter('{i}', '{n}'))}"></span></p>
       </div>
       <button class="lightbox__btn lightbox__close" type="button" data-lightbox-close aria-label="${esc(g.lightbox.close)}">${icon('close', { size: 22, stroke: 1.3 })}</button>
@@ -433,48 +438,61 @@ function reservation(t, locale) {
         )}</span></span></label>`
     )
     .join('');
-  const times = [];
-  for (let m = 9 * 60 + 30; m <= 19 * 60; m += 30) times.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  // Everything the script needs, as escaped JSON (no inline code: compatible with the CSP).
+  const payload = {
+    locale,
+    config: bookingConfig(),
+    endpoint: site.booking.requestEndpoint,
+    messages: f.messages,
+    labels: {
+      ...f.summary,
+      intro: f.messageIntro,
+      next: f.next,
+      review: f.review,
+      stepOf: f.stepOf('{i}', '{n}')
+    }
+  };
+  const err = (name) => `<span class="field__error" id="err-${name}" data-error-for="${name}" role="alert"></span>`;
 
   const form = `<section class="section section--ivory booking-section" id="demande" aria-labelledby="form-title">
     <div class="section__inner section__inner--narrow">
       ${sectionHead({ eyebrow: f.eyebrow, title: esc(f.title), id: 'form-title', text: f.intro })}
       <noscript><p class="booking__nojs">${esc(f.noJs)}</p></noscript>
-      <form class="booking" data-booking novalidate data-locale="${locale}" data-endpoint="${site.booking.requestEndpoint ?? ''}" data-instagram="${site.links.instagramMessage}" data-tel="${telHref()}"
-        data-msg-intro="${esc(f.messageIntro)}" data-label-category="${esc(f.summary.category)}" data-label-service="${esc(f.summary.service)}" data-label-when="${esc(f.summary.when)}" data-label-name="${esc(f.summary.name)}" data-label-phone="${esc(f.summary.phone)}" data-label-note="${esc(f.summary.note)}"
-        data-err-required="${esc(f.required)}" data-err-phone="${esc(f.invalidPhone)}" data-err-past="${esc(f.pastDate)}" data-copied="${esc(f.copied)}" data-copy-failed="${esc(f.copyFailed)}" data-sent="${esc(f.sent)}" data-send-error="${esc(f.sendError)}" data-advice="${esc(f.serviceAdvice)}">
+      <p class="booking__nojs" data-booking-fallback hidden>${esc(f.noJs)}</p>
+      <script type="application/json" id="booking-data">${jsonForScript(payload)}</script>
+      <form class="booking" data-booking novalidate aria-labelledby="form-title">
         <ol class="booking__progress" aria-hidden="true">${f.steps.map((s, i) => `<li data-progress="${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(s)}</li>`).join('')}</ol>
-        <p class="booking__stepinfo" data-step-info data-template="${esc(f.stepOf('{i}', '{n}'))}" aria-live="polite"></p>
+        <p class="booking__stepinfo" data-step-info aria-live="polite"></p>
 
-        <fieldset class="booking__step" data-step="1">
+        <fieldset class="booking__step" data-step="1" aria-describedby="err-category">
           <legend class="booking__legend">${esc(f.categoryLegend)}</legend>
           <div class="choices choices--categories">${catOptions}</div>
-          <p class="field__error" data-error-for="category"></p>
+          ${err('category')}
         </fieldset>
 
-        <fieldset class="booking__step" data-step="2" hidden>
+        <fieldset class="booking__step" data-step="2" aria-describedby="err-service" hidden>
           <legend class="booking__legend">${esc(f.serviceLegend)}</legend>
           <div class="choices">${svcOptions}
             <label class="choice" data-category="*"><input type="radio" name="service" value="conseil" data-label="${esc(f.serviceAdvice)}" required><span class="choice__box"><span class="choice__name">${esc(f.serviceAdvice)}</span><span class="choice__text">${esc(f.serviceAdviceText)}</span></span></label>
           </div>
-          <p class="field__error" data-error-for="service"></p>
+          ${err('service')}
         </fieldset>
 
         <fieldset class="booking__step" data-step="3" hidden>
           <legend class="booking__legend">${esc(f.steps[2])}</legend>
           <div class="fields fields--2">
-            <p class="field"><label for="bk-date">${esc(f.dateLabel)}</label><input id="bk-date" name="date" type="date" required><span class="field__error" data-error-for="date"></span></p>
-            <p class="field"><label for="bk-time">${esc(f.timeLabel)}</label><select id="bk-time" name="time" required><option value="">—</option>${times
-              .map((tm) => `<option value="${tm}">${locale === 'fr' ? tm.replace(':', 'h') : tm}</option>`)
-              .join('')}</select><span class="field__hint">${esc(f.timeHint)}</span><span class="field__error" data-error-for="time"></span></p>
+            <p class="field"><label for="bk-date">${esc(f.dateLabel)}</label><input id="bk-date" name="date" type="date" required aria-describedby="err-date">${err('date')}</p>
+            <p class="field"><label for="bk-time">${esc(f.timeLabel)}</label><select id="bk-time" name="time" required aria-describedby="bk-time-hint err-time"><option value="">—</option>${bookingSlots()
+              .map((tm) => `<option value="${tm}">${esc(timeLabel(tm, locale))}</option>`)
+              .join('')}</select><span class="field__hint" id="bk-time-hint">${esc(f.timeHint)}</span>${err('time')}</p>
           </div>
         </fieldset>
 
         <fieldset class="booking__step" data-step="4" hidden>
           <legend class="booking__legend">${esc(f.steps[3])}</legend>
           <div class="fields">
-            <p class="field"><label for="bk-name">${esc(f.nameLabel)}</label><input id="bk-name" name="name" type="text" autocomplete="name" required maxlength="80"><span class="field__error" data-error-for="name"></span></p>
-            <p class="field"><label for="bk-phone">${esc(f.phoneLabel)}</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" aria-describedby="bk-phone-hint"><span class="field__hint" id="bk-phone-hint">${esc(f.phoneHint)}</span><span class="field__error" data-error-for="phone"></span></p>
+            <p class="field"><label for="bk-name">${esc(f.nameLabel)}</label><input id="bk-name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="err-name">${err('name')}</p>
+            <p class="field"><label for="bk-phone">${esc(f.phoneLabel)}</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="24" aria-describedby="bk-phone-hint err-phone"><span class="field__hint" id="bk-phone-hint">${esc(f.phoneHint)}</span>${err('phone')}</p>
             <p class="field"><label for="bk-note">${esc(f.noteLabel)}</label><textarea id="bk-note" name="note" rows="3" maxlength="400" placeholder="${esc(f.notePlaceholder)}"></textarea></p>
           </div>
         </fieldset>
@@ -487,16 +505,19 @@ function reservation(t, locale) {
           <p class="booking__disclaimer">${esc(f.disclaimer)}</p>
           <h4 class="booking__send-title">${esc(f.sendTitle)}</h4>
           <div class="booking__send">
-            ${site.booking.requestEndpoint ? `<button class="cta cta--primary" type="submit" data-send-endpoint><span>${esc(f.sendEndpoint)}</span></button>` : ''}
-            <a class="cta cta--primary" href="${site.links.instagramMessage}" target="_blank" rel="noopener" data-send-instagram>${icon('instagram', { size: 15, stroke: 1.5 })}<span>${esc(f.sendInstagram)}</span><span class="visually-hidden"> ${esc(t.ui.newTab)}</span></a>
-            <a class="cta cta--outline" href="${telHref()}">${icon('phone', { size: 15, stroke: 1.5 })}<span>${esc(f.sendCall)}</span></a>
+            ${site.booking.requestEndpoint ? `<button class="cta cta--primary" type="button" data-send-endpoint><span>${esc(f.sendEndpoint)}</span></button>` : ''}
+            <button class="cta ${site.booking.requestEndpoint ? 'cta--outline' : 'cta--primary'}" type="button" data-copy>${icon('copy', { size: 15, stroke: 1.5 })}<span>${esc(f.copy)}</span></button>
+            <a class="cta cta--outline" href="${site.links.instagramMessage}" target="_blank" rel="noopener" data-open-instagram>${icon('instagram', { size: 15, stroke: 1.5 })}<span>${esc(f.openInstagram)}</span><span class="visually-hidden"> ${esc(t.ui.newTab)}</span></a>
+            <a class="cta cta--outline" href="${telHref()}" data-call>${icon('phone', { size: 15, stroke: 1.5 })}<span>${esc(f.sendCall)}</span></a>
           </div>
+          <p class="booking__howto">${esc(f.sendHowTo)}</p>
+          <p class="booking__again" data-again hidden><button class="cta cta--text" type="button" data-new-request><span>${esc(f.newRequest)}</span></button></p>
         </section>
 
         <p class="booking__status" data-status role="status" aria-live="polite"></p>
-        <div class="booking__nav">
+        <div class="booking__nav" data-nav>
           <button class="cta cta--text booking__back" type="button" data-back hidden><span>${esc(f.back)}</span></button>
-          <button class="cta cta--primary booking__next" type="button" data-next data-label-next="${esc(f.next)}" data-label-review="${esc(f.review)}"><span>${esc(f.next)}</span></button>
+          <button class="cta cta--primary booking__next" type="button" data-next><span>${esc(f.next)}</span></button>
         </div>
       </form>
     </div>

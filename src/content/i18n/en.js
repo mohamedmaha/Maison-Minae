@@ -1,4 +1,11 @@
 // Copy for the English site. Business facts come from src/content/site.js.
+// Opening hours are never typed here: they come from site.hours through hoursText()/daysLong().
+import { site, hoursText, daysLong, timeLabel, bookingSlots } from '../site.js';
+
+const slots = bookingSlots();
+const first = timeLabel(slots[0], 'en');
+const last = timeLabel(slots.at(-1), 'en');
+
 export default {
   code: 'en',
   label: 'EN',
@@ -7,7 +14,7 @@ export default {
 
   meta: {
     siteName: 'Maison Minaé',
-    home: { title: 'Maison Minaé – Beauty house in Hay Riad, Rabat', description: 'Hair and haircare, Head Spa, nails, facials and beauty diagnosis in Hay Riad, Rabat. Open 7 days a week, 9:30 am to 7:30 pm.' },
+    home: { title: 'Maison Minaé – Beauty house in Hay Riad, Rabat', description: `Hair and haircare, Head Spa, nails, facials and beauty diagnosis in Hay Riad, Rabat. ${hoursText('en')}.` },
     maison: { title: 'The Maison – Maison Minaé, Rabat', description: 'Maison Minaé, a beauty and wellbeing house in Hay Riad, Rabat: its approach, its care universes and its address.' },
     prestations: { title: 'Our services – Maison Minaé, Rabat', description: 'Hair and haircare, Head Spa, nails, facials and beauty diagnosis at Maison Minaé, Hay Riad.' },
     coiffure: { title: 'Hair & haircare in Hay Riad – Maison Minaé', description: 'ORIBE and Tokio Inkarami hair treatments, with a scalp diagnosis offered with every hair treatment. Hay Riad, Rabat.' },
@@ -19,17 +26,18 @@ export default {
     galerie: { title: 'Gallery – Maison Minaé', description: 'Hair, nails, Head Spa, treatments and the world of the Maison.' },
     tarifs: { title: 'Prices – Maison Minaé, Rabat', description: 'The Maison Minaé service menu by universe. Prices shared on request.' },
     reservation: { title: 'Booking – Maison Minaé, Rabat', description: 'Book at Maison Minaé by phone on +212 5 37 56 50 88 or by private message on Instagram, or prepare your request online.' },
-    contact: { title: 'Contact & directions – Maison Minaé, Hay Riad', description: 'Maison Minaé, Shop no. 11, Building B, corner of Al Hodal and Ananas streets, Hay Riad, Rabat. Open 7 days, 9:30–19:30.' },
+    contact: { title: 'Contact & directions – Maison Minaé, Hay Riad', description: `Maison Minaé, Shop no. 11, Building B, corner of Al Hodal and Ananas streets, Hay Riad, Rabat. ${hoursText('en')}.` },
     privacy: { title: 'Privacy policy – Maison Minaé', description: 'How Maison Minaé handles your personal data.' },
     notFound: { title: 'Page not found – Maison Minaé', description: 'This page does not exist or has moved.' }
   },
 
   ui: {
     skip: 'Skip to content',
-    announcement: ['Maison Minaé — Hay Riad, Rabat', 'Open 7 days a week, 9:30 am – 7:30 pm'],
+    announcement: ['Maison Minaé — Hay Riad, Rabat', hoursText('en')],
     home: 'Home',
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
+    showServices: 'Show the care universes',
     mainNav: 'Main navigation',
     language: 'Language',
     book: 'Book',
@@ -48,7 +56,7 @@ export default {
     message: 'Message on Instagram',
     directions: 'Directions',
     hoursLabel: 'Opening hours',
-    hours: 'Open 7 days a week, 9:30 am – 7:30 pm',
+    hours: hoursText('en'),
     addressLabel: 'Address',
     phoneLabel: 'Phone',
     footer: {
@@ -79,7 +87,7 @@ export default {
     items: [
       ['How do I book an appointment?', 'By phone on +212 5 37 56 50 88 or by private message on Instagram (@maisonminae.ma). You can also prepare your request online on the Booking page.'],
       ['Where is Maison Minaé?', 'Shop no. 11, Building B, at the corner of Al Hodal and Ananas streets, in Hay Riad, Rabat.'],
-      ['What are your opening hours?', 'The Maison is open 7 days a week, from 9:30 am to 7:30 pm.'],
+      ['What are your opening hours?', `The Maison is open ${daysLong('en')}, from ${timeLabel(site.hours.opens, 'en')} to ${timeLabel(site.hours.closes, 'en')}.`],
       ['Which services do you offer?', 'Hair and haircare, Head Spa, nails (manicure and pedicure), facials and beauty diagnosis: skin analysis and scalp analysis.'],
       ['Do you offer personalised treatments?', 'Yes. With every hair treatment you are offered a personalised diagnosis with scalp analysis. For skin, our Skin Analyzer assesses hydration, pores, wrinkles, pigmentation, sebum and imperfections to guide the choice of treatment.']
     ],
@@ -154,7 +162,7 @@ export default {
       items: [
         ['Understand', 'Skin analysis with the Skin Analyzer, a scalp diagnosis with every hair treatment.'],
         ['Choose', 'Carefully selected professional brands: ORIBE, Tokio Inkarami, Esthemax.'],
-        ['Take time', 'Open 7 days a week, so you can take a pause whenever you wish.']
+        ['Take time', `Open ${daysLong('en')}, so you can take a pause whenever you wish.`]
       ]
     },
     visit: { eyebrow: 'Visit us', title: 'Hay Riad, Rabat.' }
@@ -191,7 +199,8 @@ export default {
     filters: { all: 'All', coiffure: 'Hair', ongles: 'Nails', 'head-spa': 'Head Spa', soins: 'Treatments', maison: 'The Maison' },
     note: 'Illustrative images: the gallery will feature the Maison’s own photographs.',
     open: 'Enlarge',
-    lightbox: { close: 'Close', prev: 'Previous image', next: 'Next image', counter: (i, n) => `${i} / ${n}` },
+    lightbox: { close: 'Close', prev: 'Previous image', next: 'Next image', counter: (i, n) => `${i} / ${n}`, error: 'Image unavailable.' },
+    empty: 'No images in this category yet.',
     instagram: 'Follow the Maison on Instagram'
   },
 
@@ -206,7 +215,7 @@ export default {
     hero: { eyebrow: 'Booking', title: 'Choose your moment.', text: 'The Maison takes appointments by phone and by private message on Instagram.' },
     channels: {
       phoneTitle: 'By phone',
-      phoneText: '7 days a week, 9:30 am to 7:30 pm.',
+      phoneText: `${hoursText('en')}.`,
       messageTitle: 'By private message',
       messageText: 'Message us on Instagram, @maisonminae.ma.'
     },
@@ -222,7 +231,7 @@ export default {
       serviceAdviceText: 'Not sure yet: the Maison will guide you.',
       dateLabel: 'Preferred date',
       timeLabel: 'Preferred time',
-      timeHint: 'Between 9:30 am and 7:30 pm, 7 days a week.',
+      timeHint: `Preferred time between ${first} and ${last}. The Maison confirms the time with you.`,
       nameLabel: 'Full name',
       phoneLabel: 'Phone',
       phoneHint: 'So the Maison can call you back.',
@@ -234,18 +243,41 @@ export default {
       summaryTitle: 'Your request',
       summary: { category: 'Universe', service: 'Service', when: 'Preference', name: 'Name', phone: 'Phone', note: 'Details' },
       sendTitle: 'Send to the Maison',
-      sendInstagram: 'Copy and message on Instagram',
+      copy: 'Copy the request',
+      openInstagram: 'Open Instagram',
       sendCall: 'Call the Maison',
       sendEndpoint: 'Send the request',
-      copied: 'Request copied. Paste it into your Instagram message.',
-      copyFailed: 'Could not copy: select the text above to copy it.',
-      sent: 'Request sent. The Maison will contact you to confirm or suggest another time.',
-      sendError: 'Sending failed. Please call the Maison or message it on Instagram.',
+      sendHowTo: 'To send it by message: copy the request, open Instagram, then paste it into a message to @maisonminae.ma.',
       disclaimer: 'This is an appointment request, not a confirmed booking.',
-      required: 'Please fill in this field.',
-      invalidPhone: 'Enter a valid phone number.',
-      invalidTime: 'Choose a time between 9:30 am and 7:30 pm.',
-      pastDate: 'Choose a date from today onwards.',
+      newRequest: 'Prepare another request',
+      messages: {
+        'category-required': 'Choose a universe to continue.',
+        'service-required': 'Choose a service to continue.',
+        'date-required': 'Choose a date.',
+        'date-invalid': 'Enter a valid date.',
+        'date-past': 'This date has passed. Choose a date from today onwards.',
+        'date-too-far': `Choose a date within the next ${site.bookingRules.maxDaysAhead} days.`,
+        'date-closed': 'The Maison is closed that day. Choose another date.',
+        'date-no-slots-today': 'No more times can be requested today. Choose another date.',
+        'time-required': 'Choose a preferred time.',
+        'time-invalid': `Choose a time between ${first} and ${last}.`,
+        'time-elapsed': 'This time has already passed. Choose a later time or another date.',
+        'name-required': 'Enter your name (at least 2 characters).',
+        'phone-required': 'Enter a phone number.',
+        'phone-characters': 'The number can only contain digits, spaces, dots, hyphens, brackets and a leading “+”.',
+        'phone-plus': 'The “+” can only appear at the start of the number.',
+        'phone-short': 'This number is incomplete.',
+        'phone-long': 'This number is too long.',
+        'phone-format': 'This number does not look valid. Examples: +212 6 12 34 56 78 or +44 20 7946 0958.',
+        'review-changed': 'Something needs checking before the request can be sent.',
+        copied: 'Request copied. Open Instagram and paste it into a message.',
+        'copy-failed': 'Automatic copying did not work. The request text is selected: copy it by hand (Ctrl + C, ⌘ + C on a Mac, or a long press on a phone).',
+        sending: 'Sending the request…',
+        sent: 'Request sent. It is not a confirmed appointment yet: the Maison will contact you to confirm or suggest another time.',
+        'send-error': 'Sending failed. Try again, call the Maison or message it on Instagram.',
+        'send-timeout': 'The request got no answer in time. Try again, or call the Maison.',
+        'image-error': 'Image unavailable.'
+      },
       messageIntro: 'Hello Maison Minaé, I would like to book an appointment.',
       noJs: 'To prepare your request online, enable JavaScript. You can also call the Maison on +212 5 37 56 50 88.'
     }

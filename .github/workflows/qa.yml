@@ -1,0 +1,61 @@
+# Quality checks for every push and pull request. Builds and tests only: this workflow
+# never deploys, publishes or uses repository secrets.
+name: QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Private demo build: noindex everywhere, no form endpoint.
+      SITE_URL: ''
+      INDEXABLE: 'false'
+      BOOKING_ENDPOINT: ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install (dev tools only: axe-core)
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build and static checks
+        run: npm run check
+
+      - name: Unit, integration and build-configuration tests
+        run: npm test
+
+      - name: End-to-end, accessibility and responsive tests (headless Chrome)
+        run: node scripts/e2e.mjs
+        env:
+          BROWSER: /usr/bin/google-chrome
+          # Ubuntu 24.04 restricts the unprivileged user namespaces Chrome's sandbox needs.
+          BROWSER_ARGS: --no-sandbox
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

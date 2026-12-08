@@ -1,0 +1,359 @@
+
+> maison-minae-site@1.1.0 qa
+> npm run lint && npm run check && npm test && node scripts/e2e.mjs
+
+
+> maison-minae-site@1.1.0 lint
+> node scripts/lint.mjs
+
+Linted 25 scripts, 2 stylesheets.
+  ✓ no problems found
+
+> maison-minae-site@1.1.0 check
+> node build.mjs && node scripts/check-links.mjs
+
+Built 30 pages, 16 redirects and 162 image files into dist/ in 1112 ms
+Note: SITE_URL is not set, so canonical URLs, Open Graph images and sitemap.xml were skipped.
+Note: INDEXABLE is not "true", so every page is noindex and robots.txt disallows crawling.
+Checked 46 pages, 1862 links, 18 stylesheet URLs.
+  ✓ no problems found
+
+> maison-minae-site@1.1.0 test
+> node --test "tests/*.test.mjs"
+
+▶ configuration (single source of truth)
+  ✔ site configuration is valid (6.223ms)
+  ✔ the slot list runs from opening to the latest request time (0.7754ms)
+  ✔ displayed opening hours are generated from the same values (1.2344ms)
+  ✔ invalid configurations are reported (5.4683ms)
+✔ configuration (single source of truth) (18.1517ms)
+▶ date and time rules (BUG-001)
+  ✔ yesterday is refused (2.2317ms)
+  ✔ a time already elapsed today is refused (reported case: 10:00 at 18:20) (2.1979ms)
+  ✔ the current minute is refused, the next slot is accepted (1.7938ms)
+  ✔ today after the last slot: the date itself is refused (0.9477ms)
+  ✔ today before opening: every slot is available (1.1021ms)
+  ✔ tomorrow: every slot is available, even late in the evening (1.0807ms)
+  ✔ available slots shrink as the day goes on (re-evaluation on refresh) (1.1887ms)
+  ✔ a time outside the offered list is refused (0.6347ms)
+  ✔ dates beyond the booking window are refused (0.3322ms)
+  ✔ malformed and impossible dates are refused (0.3281ms)
+  ✔ closed weekdays are refused when the configuration has any (0.4056ms)
+  ✔ lead time removes slots too close to now (0.8246ms)
+  ✔ month and year boundaries (0.3866ms)
+✔ date and time rules (BUG-001) (15.88ms)
+▶ business time zone (Africa/Casablanca)
+  ✔ the configured zone is Africa/Casablanca (0.4338ms)
+  ✔ wall-clock conversion follows the tz database offset for the instant (2.6985ms)
+  ✔ around the Ramadan offset change the same UTC hour maps to different local hours (0.4535ms)
+  ✔ midnight in Casablanca changes the date even when UTC has not (0.7852ms)
+  ✔ the cached formatter keeps zones apart (one formatter per zone) (1.8948ms)
+  ✔ conversion agrees with Intl for many instants (no fixed-offset assumption) (28.0014ms)
+✔ business time zone (Africa/Casablanca) (35.2737ms)
+▶ telephone format (BUG-003)
+  ✔ accepts "0612345678" (2.1545ms)
+  ✔ accepts "06 12 34 56 78" (0.444ms)
+  ✔ accepts "06.12.34.56.78" (0.2337ms)
+  ✔ accepts "06-12-34-56-78" (0.2249ms)
+  ✔ accepts "05 37 56 50 88" (0.1916ms)
+  ✔ accepts "07 12 34 56 78" (0.1868ms)
+  ✔ accepts "+212 6 12 34 56 78" (0.2667ms)
+  ✔ accepts "+212612345678" (0.2926ms)
+  ✔ accepts "+212 (0)6 12 34 56 78" (0.223ms)
+  ✔ accepts "+212 06 12 34 56 78" (0.2608ms)
+  ✔ accepts "00212 6 12 34 56 78" (0.3117ms)
+  ✔ accepts "+33 6 12 34 56 78" (0.2557ms)
+  ✔ accepts "+44 20 7946 0958" (0.3429ms)
+  ✔ accepts "+1 (555) 123-4567" (0.3586ms)
+  ✔ accepts "  06 12 34 56 78  " (0.2707ms)
+  ✔ refuses "" (phone-required) (0.8791ms)
+  ✔ refuses "   " (phone-required) (0.3477ms)
+  ✔ refuses null (phone-required) (0.2668ms)
+  ✔ refuses "06 12 34 56 7a" (phone-characters) (0.224ms)
+  ✔ refuses "abcdefghij" (phone-characters) (0.6826ms)
+  ✔ refuses "06 12 34 56 78 ext 2" (phone-characters) (0.4052ms)
+  ✔ refuses "06/12/34/56/78" (phone-characters) (0.2205ms)
+  ✔ refuses "０６１２３４５６７８" (phone-characters) (0.4437ms)
+  ✔ refuses "06 12+34 56 78" (phone-plus) (0.3074ms)
+  ✔ refuses "++212612345678" (phone-plus) (0.1897ms)
+  ✔ refuses "06 12 34 56" (phone-short) (0.33ms)
+  ✔ refuses "06 12 34 56 78 9" (phone-long) (0.3003ms)
+  ✔ refuses "01 23 45 67 89" (phone-format) (0.265ms)
+  ✔ refuses "09 12 34 56 78" (phone-format) (0.2207ms)
+  ✔ refuses "+212 1 23 45 67 89" (phone-format) (0.165ms)
+  ✔ refuses "+212 6 12 34 56" (phone-short) (0.283ms)
+  ✔ refuses "+212 6 12 34 56 78 9" (phone-long) (0.2205ms)
+  ✔ refuses "+0 612345678" (phone-format) (0.198ms)
+  ✔ refuses "+44 1234" (phone-short) (0.2541ms)
+  ✔ refuses "+1234567890123456" (phone-long) (0.2202ms)
+  ✔ refuses "06--12-34-56-78" (phone-format) (0.1487ms)
+  ✔ refuses "06 12 (34 56 78" (phone-format) (0.1629ms)
+  ✔ refuses "06 12 () 34 56 78" (phone-format) (0.29ms)
+  ✔ refuses "((06)) 12 34 56 78" (phone-format) (0.2162ms)
+✔ telephone format (BUG-003) (18.2176ms)
+▶ A — private demo (default build)
+  ✔ robots.txt disallows everything and there is no sitemap (8.5347ms)
+  ✔ every page carries noindex, and the headers add X-Robots-Tag (211.812ms)
+  ✔ no canonical or hreflang URLs are invented without SITE_URL (4.0022ms)
+  ✔ no form endpoint: the review step offers copy, Instagram and phone only (9.1484ms)
+✔ A — private demo (default build) (7081.2464ms)
+▶ B — production-equivalent (example domain, isolated build)
+  ✔ robots.txt allows crawling and points to the sitemap (5.6219ms)
+  ✔ pages are indexable, with canonical, hreflang (incl. x-default) and og:url (91.3239ms)
+  ✔ the 404 pages stay noindex (6.092ms)
+  ✔ sitemap lists every page in both languages with alternates (5.0267ms)
+  ✔ structured data is valid JSON and matches the configured hours (4.6141ms)
+✔ B — production-equivalent (example domain, isolated build) (115.4263ms)
+▶ C — mock booking endpoint
+  ✔ the endpoint origin is allowed in connect-src and nowhere else (8.1222ms)
+  ✔ the review step offers the send button and the page data carries the endpoint (4.2649ms)
+✔ C — mock booking endpoint (13.4287ms)
+▶ security headers and CSP
+  ✔ the CSP hash matches the single inline script, and no other inline code exists (187.2128ms)
+  ✔ every response gets the baseline security headers (3.6895ms)
+  ✔ _headers and vercel.json describe the same policy; vercel.json is valid (8.6499ms)
+  ✔ page data JSON cannot break out of its script element (4.2449ms)
+✔ security headers and CSP (205.0409ms)
+▶ content consistency (BUG-006)
+  ✔ time options on both reservation pages equal the configured slots (10.7376ms)
+  ✔ the opening hours shown on pages come from the configuration (11.1713ms)
+  ✔ French and English dictionaries have the same structure (3.6672ms)
+  ✔ every rule code has a message in both languages (0.7228ms)
+  ✔ a request is never presented as a confirmed appointment (8.5175ms)
+✔ content consistency (BUG-006) (36.2929ms)
+▶ localisation
+  ✔ each page declares its language, has its own title, and links to an existing translation (109.4198ms)
+  ✔ English pages carry no French interface text (50.2224ms)
+✔ localisation (160.6247ms)
+▶ performance budget (smoke)
+  ✔ stylesheet and scripts stay within budget (19.5521ms)
+  ✔ pages stay light and load no script they do not need (95.8292ms)
+  ✔ only the hero image is eager; the rest is lazy (3.835ms)
+✔ performance budget (smoke) (120.3683ms)
+▶ reproducibility
+  ✔ two builds of the same sources are byte-identical (1681.254ms)
+✔ reproducibility (1681.9887ms)
+✔ defaults: private, no canonical origin, no endpoint, dist/ (6.0789ms)
+✔ SITE_URL is reduced to its origin and must be an origin (5.5672ms)
+✔ INDEXABLE only accepts true/false and requires SITE_URL (1.32ms)
+✔ BOOKING_ENDPOINT must be https without credentials (0.9211ms)
+✔ OUT_DIR must stay inside the project (1.82ms)
+✔ error messages never echo endpoint credentials (0.9155ms)
+✔ .gitignore keeps secrets, builds and test artefacts out of Git (15.5672ms)
+✔ no credentials or private keys in files that could be committed (402.5921ms)
+✔ package.json: no runtime dependencies, dev tools only, complete scripts (3.4561ms)
+✔ CI workflow: read-only token, no secrets, no deployment (3.1616ms)
+✔ esc() neutralises HTML special characters (0.9958ms)
+✔ jsonForScript() output cannot close its script element and still parses (1.015ms)
+✔ local preview configuration starts the hardened server (4.0697ms)
+▶ valid requests
+  ✔ serves index files with HTML type (47.295ms)
+  ✔ serves percent-encoded UTF-8 paths (14.3465ms)
+  ✔ directory without trailing slash: 301 that keeps the query string (8.678ms)
+  ✔ a redirect can never point to another host (25.6111ms)
+  ✔ HEAD returns headers and Content-Length without a body (19.1184ms)
+  ✔ unknown paths: 404 page, localised under /en/, also for HEAD (25.5877ms)
+  ✔ a directory without index.html is a 404, not a listing (10.153ms)
+✔ valid requests (261.3136ms)
+▶ content types and headers (BUG-008)
+  ✔ .css → text/css; charset=utf-8, nosniff (16.9254ms)
+  ✔ .js → text/javascript; charset=utf-8, nosniff (7.5118ms)
+  ✔ .mjs → text/javascript; charset=utf-8, nosniff (8.2618ms)
+  ✔ .json → application/json; charset=utf-8, nosniff (7.9049ms)
+  ✔ .webmanifest → application/manifest+json; charset=utf-8, nosniff (7.8023ms)
+  ✔ .xml → application/xml; charset=utf-8, nosniff (7.0234ms)
+  ✔ .txt → text/plain; charset=utf-8, nosniff (6.8377ms)
+  ✔ .svg → image/svg+xml, nosniff (6.6316ms)
+  ✔ .png → image/png, nosniff (7.4548ms)
+  ✔ .jpg → image/jpeg, nosniff (7.5431ms)
+  ✔ .jpeg → image/jpeg, nosniff (7.7762ms)
+  ✔ .webp → image/webp, nosniff (7.4909ms)
+  ✔ .avif → image/avif, nosniff (7.0786ms)
+  ✔ .gif → image/gif, nosniff (7.2848ms)
+  ✔ .ico → image/x-icon, nosniff (7.4839ms)
+  ✔ .woff → font/woff, nosniff (6.8587ms)
+  ✔ .woff2 → font/woff2, nosniff (7.5123ms)
+  ✔ .unknownext → application/octet-stream, nosniff (12.1794ms)
+  ✔ extension matching is case-insensitive (6.7612ms)
+  ✔ every error response carries nosniff (15.3055ms)
+  ✔ deployment headers from _headers are applied, HSTS is dropped locally, cache is no-cache (7.0427ms)
+  ✔ the MIME table covers every asset type the build emits (0.7518ms)
+✔ content types and headers (BUG-008) (182.0105ms)
+▶ compression (like a static host)
+  ✔ text is served with Brotli or gzip when accepted, identical once decoded (31.2509ms)
+  ✔ no encoding without Accept-Encoding, with q=0, or for binary formats (41.7796ms)
+  ✔ negotiateEncoding parses q-values and wildcards (0.8648ms)
+✔ compression (like a static host) (74.5879ms)
+▶ malformed and hostile requests (BUG-002)
+  ✔ truncated percent-encoding: 400 (9.6794ms)
+  ✔ overlong UTF-8: 400 (4.6239ms)
+  ✔ invalid UTF-8 byte: 400 (4.4802ms)
+  ✔ lone percent: 400 (5.1385ms)
+  ✔ non-hex escape: 400 (3.7557ms)
+  ✔ encoded NUL: 400 (3.5539ms)
+  ✔ backslash: 400 (3.7493ms)
+  ✔ encoded backslash traversal: 400 (3.7151ms)
+  ✔ absolute-form target: 400 (3.8357ms)
+  ✔ asterisk-form target: 400 (3.9099ms)
+  ✔ encoded slash traversal: 403 (4.2007ms)
+  ✔ sibling-prefix traversal: 403 (4.2826ms)
+  ✔ dot segments are resolved inside the root (never outside) (25.0464ms)
+  ✔ methods other than GET/HEAD: 405 with Allow (16.9074ms)
+  ✔ the server keeps serving after a burst of bad requests (37.2559ms)
+  ✔ a directory link (junction) pointing outside the root is refused (7.6446ms)
+  ﹣ a file symbolic link pointing outside the root is refused (2.3376ms) # symbolic links need extra rights on this system (EPERM)
+✔ malformed and hostile requests (BUG-002) (147.6712ms)
+▶ helpers
+  ✔ isInside rejects prefix tricks and parents (0.6506ms)
+  ✔ parsePort accepts 1–65535 only (0.8583ms)
+  ✔ parseHeadersFile reads path blocks and header lines (2.545ms)
+✔ helpers (4.5811ms)
+▶ command line (BUG-005)
+  ✔ invalid PORT values exit with code 2 and a clear message (1548.1977ms)
+  ✔ a port already in use: exit 1 with PowerShell, Command Prompt and Bash instructions (377.8416ms)
+  ✔ missing build output: exit 1 with a hint to build (429.0539ms)
+  ✔ listens on 127.0.0.1 by default and serves the site (694.693ms)
+  ﹣ graceful shutdown on SIGTERM (POSIX only) (1.3397ms) # Windows has no catchable SIGTERM; Ctrl+C is handled by the console
+✔ command line (BUG-005) (3052.7522ms)
+ℹ tests 158
+ℹ suites 18
+ℹ pass 156
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 10300.7175
+Testing http://127.0.0.1:59813
+
+[responsive]
+  ✓ 320×568 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 360×800 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 375×667 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 390×844 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 412×915 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 430×932 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 768×1024 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 820×1180 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1024×768 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1280×800 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1440×900 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1536×864 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1920×1080 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 2560×1440 (brief): 28 pages fit, images load, one h1, no console/CSP errors
+  ✓ 359×740 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 479×900 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 480×900 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 767×1000 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 899×1000 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 900×1000 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1023×800 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1179×800 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 1180×800 (breakpoint edge): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 568×320 (landscape): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 667×375 (landscape): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 844×390 (landscape): 8 pages fit, images load, one h1, no console/CSP errors
+  ✓ 932×430 (landscape): 8 pages fit, images load, one h1, no console/CSP errors
+
+[a11y]
+  ✓ axe WCAG 2.2 AA at 1440px: 28 pages without violations
+    (best-practice findings, not failures: 0)
+  ✓ axe WCAG 2.2 AA at 390px: 28 pages without violations
+    (best-practice findings, not failures: 0)
+  ✓ axe with animations on, after every reveal has finished: no violations
+  ✓ axe: services mega menu open
+  ✓ axe: language menu open
+  ✓ axe: gallery lightbox open
+  ✓ axe: booking step 1 with an error message
+  ✓ axe: booking step 3 with date/time errors
+  ✓ axe: booking step 4 with name/phone errors
+  ✓ axe: booking review step
+  ✓ axe: mobile drawer open
+
+[keyboard]
+  ✓ Keyboard: first Tab reaches a visible "skip to content" link — {"cls":"skip-link","visible":true}
+  ✓ Keyboard: skip link moves focus to the main content — main
+  ✓ Keyboard: focused controls show a visible focus indicator — true,true,true,true,true,true
+  ✓ Keyboard: services menu opens with Enter, Tab enters it, Escape closes and returns focus — {"r":"true","inside":true,"back":{"exp":"false","focus":true}}
+  ✓ Keyboard: universe chosen with arrow keys, Enter continues to the next step — head-spa, step 2
+  ✓ Keyboard: focus stays inside the open drawer (page behind is inert) — 0 escapes, inert=true,true,true
+
+[interactions]
+  ✓ Services menu opens on click (aria-expanded, 5 universes + 3 links) — {"vis":"visible","exp":"true","links":8}
+  ✓ Menu images load only when the menu opens (with alt text) — {"imgs":0,"placeholders":5} → {"imgs":5,"loaded":5}
+  ✓ Services menu closes with Escape — hidden
+  ✓ Language menu links to the same page in each language — /prestations/onglerie/* /en/prestations/onglerie/
+  ✓ Language button: accessible name starts with its visible label (no aria-label override) — {"name":"FR — Langue : Français","aria":null}
+  ✓ FAQ item opens
+  ✓ Gallery filters (12 → 3 nails → 12), pressed state exposed — 12 → 3 → 12
+  ✓ Gallery offers only filters that have photos
+  ✓ Lightbox opens, arrow keys navigate, Escape closes and returns focus — 2 / 12, alt="Salle de soin aux boiseries chaudes, fauteuils arrondis et lit de soin"
+  ✓ Lightbox shows a message when a photo fails to load
+  ✓ Prices filter shows one universe; every price reads "Tarif sur demande" or included — head-spa; Tarif : Tarif sur demande | Tarif : Offert avec les soins capillaires
+  ✓ Booking deep link from a service row preselects universe and service — {"step":"3","cat":"coiffure","svc":"soin-tokio-inkarami"}
+  ✓ Booking deep link with an unknown service is ignored (starts at step 1)
+  ✓ Scroll reveals: every element revealed after scrolling — 0/26 still hidden
+  ✓ No console errors, CSP violations or external requests on desktop pages
+  ✓ Reduced motion: no content hidden by animations — 0 hidden
+  ✓ Mobile drawer opens (focus inside, page inert), Escape closes and returns focus — {"open":true,"focus":"drawer__close","x":0,"inert":false,"mainInert":true} → {"open":false,"focus":"header__toggle","inert":true,"mainInert":false}
+  ✓ Mobile booking bar: hidden on the first screen, then Réserver + click-to-call — {"hiddenAtTop":true,"shownAfter":true,"book":"/reservation/","call":"tel:+212537565088"}
+
+[booking]
+  ✓ Page load leaves the Rabat clock (Intl time-zone data) until the visitor uses the form — {"min":"","max":""}
+  ✓ Date picker starts at today in Rabat, whatever the device time zone — {"min":"2026-06-10","max":"2026-09-08"}
+  ✓ Today at 18:20: only 18:30 and 19:00 can be chosen — 18:30,19:00
+  ✓ Today at 18:20: 10:00 is refused with the "time has passed" message (reported bug) — Cette heure est déjà passée. Choisissez une heure plus tardive ou une autre date.
+  ✓ Today at 18:20: 18:30 is accepted
+  ✓ Page left open until 18:35: 18:30 is withdrawn and the visitor is told — 19:00 / "" / Cette heure est déjà passée. Choisissez une heure plus tardive ou une autre date.
+  ✓ Yesterday is refused — Cette date est passée. Choisissez une date à partir d’aujourd’hui.
+  ✓ Tomorrow: all 20 times from 9:30 to 19:00 can be chosen — 20
+  ✓ A date beyond the 90-day window is refused — Choisissez une date dans les 90 prochains jours.
+  ✓ Today after the last time (19:05): today is refused, no time offered — Plus aucune heure ne peut être demandée aujourd’hui. Choisissez une autre date. / 0
+  ✓ Midnight in Rabat moves the first selectable date to the new day — 2026-06-10 → 2026-06-11
+  ✓ During Ramadan (UTC+0) the offset comes from the time-zone database, not a fixed +1 — 17:30,18:00
+  ✓ Review left open too long: copying re-checks and returns to the date step — 3 error
+  ✓ Phone field refuses letters and malformed numbers, accepts +212 and international — 06 12 34 5a 78:ok ; 06 12 34:ok ; 01 23 45 67 89:ok ; +212 6 12 34 56 78:ok ; +44 20 7946 0958:ok
+  ✓ Invalid phone: aria-invalid, error linked by aria-describedby, focus moved to the field — {"invalid":"true","described":"bk-phone-hint err-phone","focus":"bk-phone"}
+
+[clipboard]
+  ✓ Copy: Clipboard API success → "copied" status, exact request text — copied
+  ✓ Copy: Clipboard API refused, legacy copy works → "copied" — copied
+  ✓ Copy: both methods fail → distinct failure message, text left selected for manual copy — copy-failed, selected=true
+  ✓ Copy: no Clipboard API and no legacy copy → failure message, no crash — copy-failed 
+  ✓ Instagram: separate link (new tab, noopener), not blocked when the request is valid, copies nothing itself — {"ig":{"prevented":false},"href":"https://ig.me/m/maisonminae.ma","target":"_blank","rel":"noopener"}
+  ✓ Instagram: blocked and sent back to the field when the request has become invalid — {"prevented":true}
+  ✓ No tab was opened towards Instagram and no external request was made — 0 tabs, 0 blocked
+
+[endpoint]
+  ✓ Endpoint build: the review offers "send" next to copy/Instagram/phone — {"endpoint":true,"copy":true}
+  ✓ Double click while sending: one request only, button disabled and busy meanwhile — 1 POST, {"disabled":true,"busy":"true","state":"sending"}
+  ✓ Request body: request id = Idempotency-Key, appointment *request* kind, Rabat time zone, normalised phone — {"requestId":"17981f77-e6d9-4862-86a8-d1578ae289ff","kind":"appointment-request","locale":"fr","category":"head-spa","service":"head-spa","date":"2026-12-09","time":"15:00","timeZone":"Africa/Casablanca","name":"Test Visiteur","phone":"06 00 00 00 00","phoneE164":"+212600000000","note":"Premier essai","message":"…"}
+  ✓ Success: "request sent, not yet confirmed" message, send disabled, explicit "new request" — sent {"disabled":true,"again":true,"back":true}
+  ✓ After success nothing is sent again (click, Enter, form submit) — 1 POST
+  ✓ "New request" starts again from an empty form — {"step":"1","cat":false,"state":""}
+  ✓ HTTP 500: failure message, the button is usable again — send-error
+  ✓ Retry with the keyboard: one more request, same Idempotency-Key (no duplicate on the server) — 3 POST, sent
+  ✓ Network failure: failure message, no crash — send-error log: Failed to load resource: the server responded with a status of 500 (Internal Server Error) https://api.example.com/booking | log: Failed to load resource: net::ERR_CONNECTION_REFUSED https://api.example.com/booking
+  ✓ Changing the request after a failure sends it under a new request id
+  ✓ No answer: the page gives up after about 15 s with a timeout message — 15s, send-error
+  ✓ Endpoint build: no CSP violations, nothing sent anywhere but the mock endpoint
+
+[nojs]
+  ✓ No JS 1440px: all content visible, no dead menu button, footer navigation present — {"js":false,"hidden":0,"toggle":"none","footerLinks":13}
+  ✓ No JS 1440px: booking form replaced by a message, phone link available — {"form":"none","msg":1,"tel":true}
+  ✓ No JS 1440px: gallery photos visible, filters that need JS are hidden — {"filters":"none","visible":12}
+  ✓ No JS: language menu opens on keyboard focus — visible
+  ✓ No JS 390px: all content visible, no dead menu button, footer navigation present — {"js":false,"hidden":0,"toggle":"none","footerLinks":13}
+  ✓ No JS 390px: booking form replaced by a message, phone link available — {"form":"none","msg":1,"tel":true}
+  ✓ No JS 390px: gallery photos visible, filters that need JS are hidden — {"filters":"none","visible":12}
+
+[http]
+  ✓ Unknown address returns the 404 page
+  ✓ Unknown English address returns the English 404 page
+  ✓ Old MIEL-era addresses redirect to the new pages
+  ✓ Private demo is not indexable (robots Disallow + noindex + X-Robots-Tag)
+  ✓ Pages are served with the deployment security headers (CSP, nosniff, frame-ancestors) — default-src 'self'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/ty
+  ✓ Fonts are served as font/woff2 (BUG-008) — font/woff2
+  ✓ Directory redirect keeps the query string (BUG-002) — /reservation/?service=head-spa
+
+110/110 checks passed
+npm run qa exit=0 duration=379s
